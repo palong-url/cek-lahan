@@ -96,6 +96,9 @@ html{scroll-padding-top:72px}
 .swipe>*{flex:0 0 84%;scroll-snap-align:center}.swipe>.note,.swipe>.empty{flex-basis:84%}
 .swipe-hint{display:flex}}
 @media(prefers-reduced-motion:reduce){#top,.hd,.hq,#panel{transition:none}}
+.qlist{margin-top:14px;display:grid;gap:6px}.qa{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#faf6ef;font-size:14px}
+.qa i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:#94a3b8}.qa span{color:#334155}.qa b{color:#082b35;font-size:13px;text-align:right}
+.qa.ok i{background:#2a9d8f}.qa.warn i{background:#e0a21b}.qa.bad i{background:#c0392b}.qa.na i{background:#0f4c5c;font-size:10px}
 </style>
 </head>
 <body class="antialiased selection:bg-clay-200 selection:text-brand-950">
@@ -421,7 +424,7 @@ function drawOv(){ov.clearLayers();if(!cur)return;const c0=[cur.lat,cur.lon],R=c
 map.on("click",e=>choose(e.latlng.lat,e.latlng.lng,false));
 map.on("mousemove",e=>{const c=$("coord");if(c)c.textContent=e.latlng.lat.toFixed(4)+"°, "+e.latlng.lng.toFixed(4)+"°"});
 // panel
-$("rads").innerHTML=RADS.map(r=>'<button role="radio" data-r="'+r+'">'+r+' km</button>').join("");
+const RT={1:"Sekitar rumah",3:"Satu kelurahan",5:"Satu kecamatan",10:"Kawasan luas"};$("rads").innerHTML=RADS.map(r=>'<button role="radio" data-r="'+r+'" title="'+RT[r]+'">'+r+' km</button>').join("");
 function radUI(){$("rads").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",+b.dataset.r===st.r))}
 $("rads").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.r=+b.dataset.r;radUI();if(st.p)choose(st.p[0],st.p[1],true);save()});
 const TIP={b:"Tanya warga setinggi apa air saat banjir besar terakhir, cari bekas garis air di tembok, dan cek peta InaRISK.",t:"Lihat retakan di jalan dan bangunan sekitar, cek kemiringan lereng, dan tanyakan riwayat gempa atau longsor ke warga.",a:"Coba perjalanan ke tempat kerja dan rumah sakit terdekat di jam sibuk, bukan hari libur.",l:"Datang malam hari dan akhir pekan untuk melihat keramaian, parkir dan keamanan."};
@@ -440,19 +443,31 @@ function choose(lat,lon,center){lon=((lon+180)%360+360)%360-180;const pv=landPro
   if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;cur=a;cur.pv=pv;cur.nc=nearCity(lat,lon);alts=better(cur);ov.clearLayers();drawOv();render();markers();
   $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan."}).catch(()=>{if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;$("sum").innerHTML='<p class="text-sm text-slate-600">Data belum berhasil diambil. Periksa koneksi internet lalu klik titiknya lagi.</p>'})}
 const km1=v=>v==null?"tidak ditemukan":dec(v.d)+" km"+(v.p.n?" ("+v.p.n+")":"");
+// jawaban cepat untuk orang awam
+function quick(a){const L=v=>v==null?null:v<.333?0:v<.666?1:2,ic=["ok","warn","bad"],
+ row=(q,lv,txt)=>'<li class="qa '+(lv==null?"na":ic[lv])+'"><i aria-hidden="true">'+(lv==null?"?":lv===0?"✓":lv===1?"!":"✕")+'</i><span>'+q+'</span><b>'+esc(txt)+'</b></li>',
+ fl=L(a.fl),gl=[L(a.eq),L(a.ls)].filter(x=>x!=null),g=gl.length?Math.max(...gl):null,
+ dk=(v,n1,n2)=>v?(v.d<=n1?0:v.d<=n2?1:2):null,rs=a.dist.rs,ps=a.dist.pasar,h=harga(a),W=["Rendah","Sedang","Tinggi"];
+ return'<ul class="qlist">'+
+  row("Rawan banjir?",fl,fl==null?"Belum ada data":W[fl])+
+  row("Rawan gempa atau longsor?",g,g==null?"Belum ada data":W[g])+
+  row("Dekat rumah sakit?",dk(rs,5,10),rs?(rs.d<=5?"Ya, ":rs.d<=10?"Agak jauh, ":"Jauh, ")+dec(rs.d)+" km":"Tidak ditemukan")+
+  row("Dekat pasar?",dk(ps,3,7),ps?(ps.d<=3?"Ya, ":ps.d<=7?"Agak jauh, ":"Jauh, ")+dec(ps.d)+" km":"Tidak ditemukan")+
+  (h?'<li class="qa na"><i aria-hidden="true">Rp</i><span>Harga tanah rata-rata?</span><b>'+rp(h.v)+'/m²</b></li>':'')+'</ul>'}
 function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return}
  const t=total(a),srt=[...K].sort((x,y)=>a.s[x]-a.s[y]),lo=srt[0],hi=srt[3];
  const word=t>=75?"Layak dipertimbangkan":t>=55?"Cukup, dengan catatan":t>=35?"Perlu hati-hati":"Berisiko tinggi";
  const where=a.nc.d<3?"di "+a.nc.c.n:dec(a.nc.d)+" km dari pusat "+a.nc.c.n;
  const fail=Object.entries(a.src).filter(([k,v])=>!v).map(([k])=>({osm:"OpenStreetMap",el:"ketinggian",qk:"USGS",fl:"InaRISK banjir",ls:"InaRISK longsor",eq:"InaRISK gempa"}[k]));
- $("sum").innerHTML='<div class="top"><div class="score" style="--v:'+t+';--c:'+col(t)+'"><b><span>'+t+'<small>dari 100</small></span></b></div><div><h2>Radius '+a.r+' km</h2><p>'+esc(where)+', '+esc(a.pv)+'</p><p class="co">'+dec(a.lat,4)+'; '+dec(a.lon,4)+'</p><p style="color:'+col(t)+';font-weight:700">'+word+'</p></div></div>'+
- '<p class="verdict">Kekuatan utama: <b>'+NAME[hi].toLowerCase()+'</b>. Perhatian utama: <b>'+NAME[lo].toLowerCase()+'</b>. '+TIP[lo]+'</p>'+
+ $("sum").innerHTML='<div class="top"><div class="score" style="--v:'+t+';--c:'+col(t)+'"><b><span>'+t+'<small>dari 100</small></span></b></div><div><h2>'+esc(a.nc.d<3?a.nc.c.n:"Dekat "+a.nc.c.n)+'</h2><p>'+esc(a.pv)+' · area sekitar '+a.r+' km</p><p style="color:'+col(t)+';font-weight:800;margin-top:4px">'+word+'</p><p class="co">'+esc(where)+' · '+dec(a.lat,4)+'; '+dec(a.lon,4)+'</p></div></div>'+
+ quick(a)+'<p class="verdict"><b>Yang bagus:</b> '+NAME[hi].toLowerCase()+'. <b>Yang perlu dicek:</b> '+NAME[lo].toLowerCase()+'. '+TIP[lo]+'</p>'+
+ '<p class="text-xs font-bold text-slate-500 mt-4 mb-1">Nilai per aspek (makin tinggi makin baik)</p>'+
  '<div class="subs">'+K.map(k=>'<div class="bar"><span>'+NAME[k]+'</span><div><i style="width:'+a.s[k]+'%;background:'+col(a.s[k])+'"></i></div><b>'+a.s[k]+'</b></div>').join("")+'</div>'+
- '<div class="pri" style="margin-top:14px"><label for="pr">Prioritas saya</label><select id="pr">'+[["seimbang","Seimbang"],["banjir","Aman dari banjir"],["akses","Dekat RS, sekolah, tol"],["keluarga","Lingkungan keluarga"]].map(([v,l])=>'<option value="'+v+'"'+(v===st.pri?" selected":"")+'>'+l+'</option>').join("")+'</select></div>'+
+ '<div class="pri" style="margin-top:14px"><label for="pr">Paling penting buat saya</label><select id="pr">'+[["seimbang","Seimbang"],["banjir","Aman dari banjir"],["akses","Dekat RS, sekolah, tol"],["keluarga","Lingkungan keluarga"]].map(([v,l])=>'<option value="'+v+'"'+(v===st.pri?" selected":"")+'>'+l+'</option>').join("")+'</select></div>'+
  '<p class="note">Data asli dari InaRISK BNPB, USGS, OpenStreetMap dan Copernicus DEM. Skor adalah penilaian ceklahan dari data itu, bukan penilaian resmi.'+(fail.length?' <b style="color:#c0392b">Gagal dimuat: '+esc(fail.join(", "))+'.</b>':'')+'</p>';
  $("pr").onchange=e=>{st.pri=e.target.value;alts=better(cur);drawOv();render();save()};
  const pct=v=>Math.round(v*100)+"%";
- const T={b:[["Bahaya banjir di titik (InaRISK)",lvl(a.fl)+(a.fl!=null?" · "+dec(a.fl,2):"")],["Bagian radius dengan bahaya banjir tinggi",a.fl!=null?pct(a.flHigh):"Tidak ada data"],["Ketinggian tanah",a.elev!=null?Math.round(a.elev)+" m di atas laut":"Tidak ada data"],["Sungai atau kanal terdekat",a.riv<50?dec(a.riv)+" km":"tidak ditemukan"]],
+ const T={b:[["Bahaya banjir di titik (InaRISK)",lvl(a.fl)],["Bagian radius dengan bahaya banjir tinggi",a.fl!=null?pct(a.flHigh):"Tidak ada data"],["Ketinggian tanah",a.elev!=null?Math.round(a.elev)+" m di atas laut":"Tidak ada data"],["Sungai atau kanal terdekat",a.riv<50?dec(a.riv)+" km":"tidak ditemukan"]],
   t:[["Bahaya gempa di titik (InaRISK)",lvl(a.eq)],["Bahaya longsor tertinggi dalam radius (InaRISK)",lvl(a.ls)],["Gempa M5+ dalam 150 km sejak 1976 (USGS)",a.qk?a.qk.n+" kali":"Tidak ada data"],["Gempa terbesar",a.qk?.max?"M"+dec(a.qk.max.m)+", "+a.qk.max.y+", "+Math.round(a.qk.max.d)+" km":"Tidak ada"],["Selisih ketinggian dalam radius",a.elMin!=null?Math.round(a.slope*Math.max(a.r,.5))+" m":"Tidak ada data"]],
   p:[["Bangunan tercatat dalam "+dec(a.Rb,0)+" km (OpenStreetMap)",a.bld!=null?fmt(a.bld):"Tidak ada data"],["Sekolah dalam radius",a.cnt?String(a.cnt.sekolah):"-"],["Tempat ibadah dalam radius",a.cnt?String(a.cnt.ibadah):"-"],["Taman dalam radius",a.cnt?String(a.cnt.taman):"-"]],
   a:[["Rumah sakit terdekat",km1(a.dist.rs)],["Klinik terdekat",km1(a.dist.klinik)],["Sekolah terdekat",km1(a.dist.sekolah)],["Gerbang tol terdekat",km1(a.dist.tol)],["Stasiun kereta terdekat",km1(a.dist.stasiun)],["Harga tanah rata-rata kota",hargaTxt(a)]]};
