@@ -59,6 +59,15 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
 #panel .card+.card{border-top:1px solid rgba(15,76,92,.1)}
 .alt{border-left:4px solid #c8553d}
 .step-line{background:repeating-linear-gradient(90deg,#c8553d 0 8px,transparent 8px 16px);height:2px}
+.radar{position:absolute;left:50%;top:50%;width:min(340px,62vw);aspect-ratio:1;transform:translate(-50%,-50%);z-index:900;pointer-events:none;border-radius:50%;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 9999px rgba(8,43,53,.18)}
+.radar[hidden]{display:none}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(246,183,159,.05) 250deg,rgba(246,183,159,.6) 358deg,#fff 360deg);animation:spin 1.8s linear infinite}
+.radar .ping{position:absolute;inset:42%;border-radius:50%;border:2px solid #f6b79f;animation:ping 1.8s ease-out infinite}.radar .p2{animation-delay:.9s}
+.scan{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid #ece6db;border-top-color:#c8553d;animation:spin 1s linear infinite;display:grid;place-items:center}.scan span{width:10px;height:10px;border-radius:50%;background:#0f4c5c;animation:pulse 1s ease-in-out infinite alternate}
+.skel{height:10px;border-radius:5px;background:linear-gradient(90deg,#ece6db 25%,#f7f2ea 50%,#ece6db 75%);background-size:200% 100%;animation:shim 1.3s linear infinite}
+.fade{animation:fade .5s ease}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(5.5);opacity:0}}@keyframes shim{from{background-position:200% 0}to{background-position:-200% 0}}@keyframes pulse{to{transform:scale(.5);opacity:.5}}@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.radar .sweep,.radar .ping,.scan,.scan span,.skel,.fade{animation:none}}
 @media(min-width:1024px){#panel{position:absolute;top:16px;right:16px;bottom:16px;width:390px;overflow:auto;z-index:1000}}
 </style>
 </head>
@@ -142,6 +151,7 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
   <div class="px-3 sm:px-6">
     <div class="relative rounded-3xl overflow-hidden h-[78vh] min-h-[560px] max-lg:h-[62vh] max-lg:min-h-[420px]">
       <div id="map" class="absolute inset-0 z-10" aria-label="Peta satelit. Klik untuk memilih titik"></div>
+      <div id="radar" class="radar" hidden><div class="sweep"></div><div class="ping"></div><div class="ping p2"></div></div>
       <div class="float absolute top-4 left-4 z-[1000] p-3 w-[min(560px,calc(100%-2rem))] lg:w-[min(560px,calc(100%-440px))]">
         <form id="f" autocomplete="off" role="search" class="relative flex gap-2">
           <input id="q" type="search" placeholder="Cari alamat, kelurahan, atau -6.2, 106.8" aria-label="Cari lokasi" aria-autocomplete="list" aria-controls="sug" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-[#faf6ef] border border-brand-900/15 text-sm text-slate-800 focus:outline-none focus:border-brand-600">
@@ -232,8 +242,8 @@ async function getOSM(lat,lon,Rm,Rb){const a=f=>'nwr(around:'+Rm+','+lat+','+lon
   const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,k=KIND(t);if(la==null||!k)continue;
   poi.push({lat:la,lon:lo,k,n:String(t.name||"")})}
  return{poi,riv,bld}}
-async function getElev(pts){const out=[];for(let i=0;i<pts.length;i+=100){const ch=pts.slice(i,i+100);
- const js=await jget("https://api.open-meteo.com/v1/elevation?latitude="+ch.map(p=>p.lat.toFixed(5)).join(",")+"&longitude="+ch.map(p=>p.lon.toFixed(5)).join(","));out.push(...js.elevation)}return out}
+async function getElev(pts){const out=[];for(let i=0;i<pts.length;i+=50){const ch=pts.slice(i,i+50);
+ const u="https://api.open-meteo.com/v1/elevation?latitude="+ch.map(p=>p.lat.toFixed(5)).join(",")+"&longitude="+ch.map(p=>p.lon.toFixed(5)).join(",");let js;try{js=await jget(u)}catch(e){await new Promise(r=>setTimeout(r,1200));js=await jget(u)}out.push(...js.elevation)}return out}
 async function getQuakes(lat,lon){const js=await jget("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude="+lat.toFixed(4)+"&longitude="+lon.toFixed(4)+"&maxradiuskm=150&minmagnitude=5&starttime=1976-01-01&orderby=magnitude&limit=500");
  const f=js.features.map(x=>({m:x.properties.mag,y:new Date(x.properties.time).getFullYear(),d:km({lat,lon},{lat:x.geometry.coordinates[1],lon:x.geometry.coordinates[0]})}));
  return{n:f.length,max:f[0]||null,near:f.filter(x=>x.d<50).length}}
@@ -307,12 +317,12 @@ function choose(lat,lon,center){lon=((lon+180)%360+360)%360-180;const pv=landPro
  const id=++aq;$("hint").textContent="Mengambil data asli untuk titik ini…";st.p=[+lat.toFixed(4),+lon.toFixed(4)];cur=null;alts=[];mk.clearLayers();ov.clearLayers();
  L.circle([lat,lon],{radius:st.r*1000,color:"#fff",weight:3,dashArray:"4 6",fillOpacity:.08,interactive:false}).addTo(ov);
  if(center)map.fitBounds(L.latLng(lat,lon).toBounds(Math.max(st.r*9,8)*1000));
- const stt={};Object.keys(SRC).forEach(k=>stt[k]=0);
- const draw=()=>{$("sum").innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-2">Mengambil data asli…</h3><ul class="text-sm space-y-1.5 pb-4">'+Object.keys(SRC).map(k=>'<li class="flex justify-between gap-3"><span class="text-slate-600">'+SRC[k]+'</span><b style="color:'+(stt[k]===1?"#2a9d8f":stt[k]===-1?"#c0392b":"#94a3b8")+'">'+(stt[k]===1?"selesai":stt[k]===-1?"gagal":"menunggu")+'</b></li>').join("")+'</ul>'};
- draw();$("det").hidden=true;$("pasar").hidden=true;$("cmp").hidden=true;save();
- analyze(lat,lon,st.r,(k,ok)=>{if(id!==aq)return;stt[{osm:"osm",elev:"elev",usgs:"usgs",banjir:"banjir",longsor:"longsor",gempa:"gempa"}[k]]=ok?1:-1;draw()}).then(a=>{
-  if(id!==aq)return;cur=a;cur.pv=pv;cur.nc=nearCity(lat,lon);alts=better(cur);ov.clearLayers();drawOv();render();markers();
-  $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan."})}
+ const MSG=["Membaca peta bahaya banjir BNPB","Mengukur ketinggian tanah","Menelusuri riwayat gempa sejak 1976","Mencari rumah sakit, sekolah, dan pasar","Membaca peta bahaya longsor dan gempa","Membandingkan dengan titik sekitar"];let done=0,mi=0;clearInterval(window._mt);$("radar").hidden=false;
+ const draw=()=>{$("sum").innerHTML='<div class="flex items-center gap-4 pb-2"><div class="scan"><span></span></div><div class="min-w-0"><h3 class="text-base font-extrabold text-brand-900">Menganalisis lahan…</h3><p id="lmsg" class="text-sm text-slate-500 fade">'+MSG[mi%MSG.length]+'…</p></div></div><div class="h-1.5 rounded-full bg-[#ece6db] overflow-hidden my-3"><div class="h-full rounded-full bg-clay-500 transition-all duration-500" style="width:'+Math.max(8,Math.round(done/6*100))+'%"></div></div><div class="space-y-3 pb-5"><div class="skel w-3/4"></div><div class="skel w-full"></div><div class="skel w-5/6"></div><div class="skel w-2/3"></div></div>'};
+ draw();window._mt=setInterval(()=>{mi++;const e=$("lmsg");if(e){e.classList.remove("fade");void e.offsetWidth;e.classList.add("fade");e.textContent=MSG[mi%MSG.length]+"…"}},1500);$("det").hidden=true;$("pasar").hidden=true;$("cmp").hidden=true;save();
+ analyze(lat,lon,st.r,(k,ok)=>{if(id!==aq)return;done++;draw()}).then(a=>{
+  if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;cur=a;cur.pv=pv;cur.nc=nearCity(lat,lon);alts=better(cur);ov.clearLayers();drawOv();render();markers();
+  $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan."}).catch(()=>{if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;$("sum").innerHTML='<p class="text-sm text-slate-600">Data belum berhasil diambil. Periksa koneksi internet lalu klik titiknya lagi.</p>'})}
 const km1=v=>v==null?"tidak ditemukan":dec(v.d)+" km"+(v.p.n?" ("+v.p.n+")":"");
 function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return}
  const t=total(a),srt=[...K].sort((x,y)=>a.s[x]-a.s[y]),lo=srt[0],hi=srt[3];
