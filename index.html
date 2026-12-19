@@ -128,6 +128,8 @@ html{scroll-padding-top:72px}
  .page.enter,.page.leave{animation:fadeIn .15s linear}.page.leave{animation:fadeOut .1s linear forwards}@keyframes fadeIn{from{opacity:0}}
  .rise{animation:fadeIn .15s linear both;animation-delay:0s}.rv{transform:none;transition:opacity .15s linear}
  .bar i,.morph,.morph *,#panel,.faq summary::after{transition:none!important}.tabbar a.on svg,.pmini span,.faq details[open] p{animation:none}.who:active,.feat:active,.alt:active{transform:none}}
+.seerep{position:absolute;left:16px;top:152px;z-index:1100;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:#fff;color:#082b35;font-weight:800;font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+.seerep[hidden]{display:none}.seerep span{min-width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#0f4c5c;font-size:13px}
 </style>
 </head>
 <body class="antialiased selection:bg-clay-200 selection:text-brand-950">
@@ -137,7 +139,7 @@ html{scroll-padding-top:72px}
       <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#c8553d"/><path d="M8 21l5-6 4 4 3-3 4 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="10" r="2.6" fill="#fae3da"/></svg>
       <span class="font-extrabold tracking-tight text-xl">cek<span class="text-clay-300">lahan</span></span>
     </a>
-    <form id="hq" class="hq flex-1 max-w-sm relative" role="search" autocomplete="off"><input id="hqi" type="search" placeholder="Cari alamat atau kota…" aria-label="Cari lokasi" class="w-full pl-10 pr-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-white/50 focus:outline-none focus:bg-white focus:text-brand-900 focus:placeholder:text-slate-400"><svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg></form>
+    <form id="hq" class="hq hidden sm:block flex-1 max-w-sm relative" role="search" autocomplete="off"><input id="hqi" type="search" placeholder="Cari alamat atau kota…" aria-label="Cari lokasi" class="w-full pl-10 pr-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-white/50 focus:outline-none focus:bg-white focus:text-brand-900 focus:placeholder:text-slate-400"><svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg></form>
     <nav class="hidden lg:flex items-center gap-7 text-sm text-white/75 font-semibold shrink-0">
       <a href="#beranda" data-nav="beranda" class="nv">Beranda</a>
       <a href="#cek" data-nav="cek" class="nv">Cek lokasi</a>
@@ -276,10 +278,11 @@ html{scroll-padding-top:72px}
   <div class="px-3 sm:px-6">
     <div class="relative rounded-3xl overflow-hidden h-[78vh] min-h-[560px] max-lg:h-[62vh] max-lg:min-h-[420px]">
       <div id="map" class="absolute inset-0 z-10" aria-label="Peta satelit. Klik untuk memilih titik"></div>
+      <button type="button" id="seeRep" class="seerep lg:hidden" hidden><span id="seeN">–</span> Lihat laporan ↓</button>
       <div id="radar" class="radar" hidden><div class="sweep"></div><div class="ping"></div><div class="ping p2"></div></div>
       <div class="float absolute top-4 left-4 z-[1000] p-3 w-[min(560px,calc(100%-2rem))] lg:w-[min(560px,calc(100%-440px))]">
         <form id="f" autocomplete="off" role="search" class="relative flex gap-2">
-          <input id="q" type="search" placeholder="Cari alamat, kelurahan, atau -6.2, 106.8" aria-label="Cari lokasi" aria-autocomplete="list" aria-controls="sug" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-[#faf6ef] border border-brand-900/15 text-sm text-slate-800 focus:outline-none focus:border-brand-600">
+          <input id="q" type="search" placeholder="Cari alamat atau kota" aria-label="Cari lokasi" aria-autocomplete="list" aria-controls="sug" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-[#faf6ef] border border-brand-900/15 text-sm text-slate-800 focus:outline-none focus:border-brand-600">
           <button type="submit" id="go" class="morph px-4 py-2.5 rounded-xl bg-clay-500 hover:bg-clay-600 text-white text-sm font-bold"><span class="m-t">Cari</span><span class="m-s" aria-hidden="true"></span><span class="m-k" aria-hidden="true">✓</span></button>
           <ul id="sug" role="listbox"></ul>
         </form>
@@ -508,7 +511,7 @@ function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return
  '<div class="subs stg">'+K.map(k=>'<div class="bar"><span>'+NAME[k]+'</span><div><i data-w="'+a.s[k]+'" style="width:0;background:'+col(a.s[k])+'"></i></div><b class="rn" data-v="'+a.s[k]+'">0</b></div>').join("")+'</div>'+
  '<div class="pri" style="margin-top:14px"><label for="pr">Paling penting buat saya</label><select id="pr">'+[["seimbang","Seimbang"],["banjir","Aman dari banjir"],["akses","Dekat RS, sekolah, tol"],["keluarga","Lingkungan keluarga"]].map(([v,l])=>'<option value="'+v+'"'+(v===st.pri?" selected":"")+'>'+l+'</option>').join("")+'</select></div>'+
  '<p class="note">Data asli dari InaRISK BNPB, USGS, OpenStreetMap dan Copernicus DEM. Skor adalah penilaian ceklahan dari data itu, bukan penilaian resmi.'+(fail.length?' <b style="color:#c0392b">Gagal dimuat: '+esc(fail.join(", "))+'.</b>':'')+'</p>';
- afterRender(t);
+ afterRender(t);$("seeRep").hidden=false;$("seeN").textContent=t;$("seeN").style.background=col(t);
  $("pr").onchange=e=>{st.pri=e.target.value;alts=better(cur);drawOv();render();save()};
  const pct=v=>Math.round(v*100)+"%";
  const T={b:[["Bahaya banjir di titik (InaRISK)",lvl(a.fl)],["Bagian radius dengan bahaya banjir tinggi",a.fl!=null?pct(a.flHigh):"Tidak ada data"],["Ketinggian tanah",a.elev!=null?Math.round(a.elev)+" m di atas laut":"Tidak ada data"],["Sungai atau kanal terdekat",a.riv<50?dec(a.riv)+" km":"tidak ditemukan"]],
@@ -585,6 +588,7 @@ function morph(state){const b=$("go");if(!b)return;b.classList.remove("busy","do
 function grow(el){if(RM())return;const a=el.getBoundingClientRect();const g=document.createElement("div");g.className="ghost";document.body.appendChild(g);
  $("peta").scrollIntoView({behavior:"instant",block:"start"});const P=$("panel"),b=(P.offsetParent?P:$("map")).getBoundingClientRect();
  g.animate([{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",opacity:1,borderRadius:"16px"},{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",opacity:.9,borderRadius:"18px"}],{duration:450,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}).onfinish=()=>g.animate([{opacity:.9},{opacity:0}],{duration:220,easing:"ease-in",fill:"forwards"}).onfinish=()=>g.remove()}
+$("seeRep").onclick=()=>$("mobpanel").scrollIntoView({behavior:RM()?"instant":"smooth"});
 // muncul saat digulir
 {const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add("in");io.unobserve(t);setTimeout(()=>t.classList.remove("rv","in"),1300)}}),{threshold:.15}):null;
  document.querySelectorAll(".feat,.who,#langkah .relative>.relative,.faq details").forEach((el,i,all)=>{el.classList.add("rv");el.style.setProperty("--i",[...el.parentElement.children].indexOf(el));io?io.observe(el):el.classList.add("in")})}
