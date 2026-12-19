@@ -84,7 +84,7 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
     <div class="lg:col-span-7">
       <p class="text-clay-300 font-bold text-sm mb-5">Untuk calon pembeli tanah dan rumah di Indonesia</p>
       <h1 class="text-4xl sm:text-5xl lg:text-[64px] font-extrabold tracking-tight leading-[1.04] mb-6">Tahu risikonya<br>sebelum tanda tangan.</h1>
-      <p class="text-lg text-white/80 leading-relaxed max-w-xl mb-9">Tandai lokasi di citra satelit, pilih radius, dan dapatkan laporan banjir, kondisi tanah, penduduk, akses, serta harga. Lengkap dengan titik terdekat yang lebih aman.</p>
+      <p class="text-lg text-white/80 leading-relaxed max-w-xl mb-9">Tandai lokasi di citra satelit, pilih radius, dan dapatkan laporan bahaya banjir, gempa, longsor, ketinggian tanah, serta jarak ke rumah sakit, sekolah, tol, dan pasar. Lengkap dengan titik terdekat yang lebih aman.</p>
       <div class="flex flex-wrap items-center gap-5">
         <a href="#peta" class="px-7 py-4 rounded-xl bg-clay-500 hover:bg-clay-600 text-white font-bold text-sm transition shadow-lg shadow-clay-900/30">Cek lokasi sekarang</a>
         <a href="#langkah" class="text-sm font-bold text-white/85 hover:text-white underline underline-offset-4 decoration-clay-400">Lihat cara kerjanya</a>
@@ -174,21 +174,20 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
   <div class="grid lg:grid-cols-12 gap-10">
     <div class="lg:col-span-4">
       <h2 class="text-3xl font-extrabold tracking-tight text-brand-900 mb-4">Dari mana angkanya?</h2>
-      <div class="p-5 rounded-2xl bg-clay-50 border-l-4 border-clay-500 text-clay-900 text-sm leading-relaxed"><b>Prototipe: semua angka masih contoh.</b> Angka setiap titik dibuat otomatis dari posisinya supaya cara menilainya bisa dicoba di mana saja. Jangan dipakai untuk keputusan membeli.</div>
+      <div class="p-5 rounded-2xl bg-clay-50 border-l-4 border-clay-500 text-clay-900 text-sm leading-relaxed"><b>Datanya asli, diambil langsung saat Anda memilih titik.</b> Skornya adalah penilaian ceklahan, bukan penilaian resmi. Tetap cek langsung ke lokasi, ke kantor desa atau kelurahan, dan ke BPN sebelum membeli. Harga tanah belum tersedia.</div>
     </div>
     <div class="lg:col-span-4 text-slate-600 leading-relaxed">
-      <h3 class="font-bold text-brand-900 mb-3">Rencana sumber data asli</h3>
+      <h3 class="font-bold text-brand-900 mb-3">Sumber data yang dipakai</h3>
       <ul class="space-y-2 text-sm">
-        <li>Risiko banjir, longsor, gempa: <a class="text-brand-700 font-semibold underline" href="https://inarisk.bnpb.go.id">InaRISK BNPB</a></li>
-        <li>Kejadian bencana: <a class="text-brand-700 font-semibold underline" href="https://dibi.bnpb.go.id">DIBI BNPB</a></li>
-        <li>Penduduk: <a class="text-brand-700 font-semibold underline" href="https://www.bps.go.id">BPS</a></li>
-        <li>Batas wilayah: <a class="text-brand-700 font-semibold underline" href="https://tanahair.indonesia.go.id">BIG</a></li>
-        <li>Tata ruang: <a class="text-brand-700 font-semibold underline" href="https://gistaru.atrbpn.go.id">GISTARU ATR/BPN</a></li>
+        <li>Bahaya banjir, longsor, gempa: <a class="text-brand-700 font-semibold underline" href="https://inarisk.bnpb.go.id">InaRISK BNPB</a></li>
+        <li>Gempa sejak 1976: <a class="text-brand-700 font-semibold underline" href="https://earthquake.usgs.gov">USGS</a></li>
+        <li>Fasilitas, sungai, bangunan: <a class="text-brand-700 font-semibold underline" href="https://www.openstreetmap.org">OpenStreetMap</a></li>
+        <li>Ketinggian tanah: <a class="text-brand-700 font-semibold underline" href="https://open-meteo.com/en/docs/elevation-api">Copernicus DEM lewat Open-Meteo</a></li>
       </ul>
     </div>
     <div class="lg:col-span-4 text-slate-600 leading-relaxed text-sm">
       <h3 class="font-bold text-brand-900 mb-3 text-base">Cara skor dihitung</h3>
-      <p>Rincian dihitung dari rata-rata 17 titik sampel di dalam radius. Skor 0 sampai 100 menggabungkan banjir, tanah dan bencana, akses, serta lingkungan, dengan bobot sesuai prioritas Anda. Citra satelit dari Esri, pencarian alamat dari OpenStreetMap Nominatim.</p>
+      <p>Bahaya banjir, longsor dan ketinggian dibaca di 17 titik di dalam radius. Banjir dinilai dari indeks bahaya InaRISK dan jarak ke sungai. Tanah dan gempa dari indeks InaRISK, riwayat gempa USGS, dan selisih ketinggian. Akses dari jarak ke rumah sakit, sekolah, tol, stasiun dan pasar. Lingkungan dari jumlah sekolah, tempat ibadah dan taman. Bobotnya mengikuti prioritas Anda.</p>
     </div>
   </div>
 </section>
@@ -216,28 +215,66 @@ const km=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Mat
 const inRing=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
 const BB=REG.map(o=>o.r.map(r=>{let a=[1e9,1e9,-1e9,-1e9];r.forEach(([x,y])=>{a=[Math.min(a[0],x),Math.min(a[1],y),Math.max(a[2],x),Math.max(a[3],y)]});return a}));
 function prov(lat,lon){for(let i=0;i<REG.length;i++)for(let j=0;j<REG[i].r.length;j++){const b=BB[i][j];if(lon>=b[0]&&lon<=b[2]&&lat>=b[1]&&lat<=b[3]&&inRing(lon,lat,REG[i].r[j]))return tc(REG[i].n)}return null}
-// medan acak halus yang tetap (data contoh)
-const hsh=(i,j,s)=>{let h=(i*374761393+j*668265263+s*2147483647)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
-const sm=t=>t*t*(3-2*t);
-function noise(lat,lon,s,sc){const x=lon/sc,y=lat/sc,i=Math.floor(x),j=Math.floor(y),fx=sm(x-i),fy=sm(y-j);
- const a=hsh(i,j,s),b=hsh(i+1,j,s),c=hsh(i,j+1,s),d=hsh(i+1,j+1,s);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
-const nz=(lat,lon,s)=>.6*noise(lat,lon,s,.12)+.4*noise(lat,lon,s+50,.035);
 function nearCity(lat,lon){let best=null,bd=1e9;for(const c of CITY){const d=km({lat,lon},c);if(d<bd){bd=d;best=c}}return{c:best,d:bd}}
-function quakeBase(lat,lon){if(lon>108.5&&lon<118.8&&lat>-4.6&&lat<4.6)return .15;if(lon>105&&lon<108.6&&lat>-3.5&&lat<-1)return .2;if(lat<-6.9&&lon<116)return .85;if(lon<106&&lat<6)return .8;if(lon>118.8)return .75;return .55}
-function sample(lat,lon){const{c,d}=nearCity(lat,lon),u=Math.exp(-d/12),n=[1,2,3,4,5,6].map(s=>nz(lat,lon,s));
- const kj=Math.max(0,n[0]*6+u*2-1.5),gn=kj*14+n[1]*30,sb=c.pz?Math.max(0,(1-d/25))*8*(.5+n[1]):n[1]*.6*u,qk=quakeBase(lat,lon)*(.7+.6*n[2]),ls=Math.max(0,n[3]-.35)*(1-u)*1.6;
- const dn=150+u*16000*(.4+n[4]),tol=d*.55+n[5]*4+((lat>-9&&lat<-5.7&&lon<114.6)||(lon<106&&lat>-6&&lat<4)?0:d*.8),rs=1+d*.25+n[0]*3,kr=1+u*2.4*n[5]+n[2];
- const hg=Math.max(.15,c.hg*Math.exp(-d/9)*(.7+.6*n[4]));
- return{kj,gn,sb,qk,ls,dn,tol,rs,kr,hg,c,d}}
-function area(lat,lon,r){const pts=[[0,0]];for(const f of[.5,1])for(let k=0;k<8;k++){const a=k*Math.PI/4;pts.push([Math.sin(a)*r*f,Math.cos(a)*r*f])}
- const ss=pts.map(([dy,dx])=>sample(lat+dy/111,lon+dx/(111*Math.cos(lat*Math.PI/180)))),m=k=>ss.reduce((t,s)=>t+s[k],0)/ss.length,mx=k=>Math.max(...ss.map(s=>s[k]));
- const o={lat,lon,r,kj:Math.round(m("kj")),gn:Math.round(mx("gn")/5)*5,sb:m("sb"),qk:m("qk"),ls:m("ls"),dn:Math.round(m("dn")/10)*10,tol:m("tol"),rs:m("rs"),kr:Math.min(5,Math.round(m("kr"))),hg:m("hg"),c:ss[0].c,d:ss[0].d,floodPart:ss.filter(s=>s.kj>=4).length/ss.length};
- o.s={b:Math.round(100-cl(o.kj*9+o.gn*.35+o.floodPart*20)),t:Math.round(100-cl(o.sb*8+o.qk*45+o.ls*40)),a:Math.round(100-cl(o.tol*1.6+o.rs*3)),l:Math.round(100-cl(o.dn/350+(o.kr-1)*12))};return o}
+// ===== data asli =====
+const OVP="https://overpass-api.de/api/interpreter",BNPB="https://gis.bnpb.go.id/server/rest/services/inarisk/";
+const DIRS=["utara","timur laut","timur","tenggara","selatan","barat daya","barat","barat laut"];
+const off=(lat,lon,dkm,ang)=>({lat:lat+Math.cos(ang)*dkm/111,lon:lon+Math.sin(ang)*dkm/(111*Math.cos(lat*Math.PI/180))});
+function ringPts(lat,lon,r){const p=[{lat,lon}];for(const f of[.5,1])for(let k=0;k<8;k++)p.push(off(lat,lon,r*f,k*Math.PI/4));return p}
+async function jget(url,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||30000);try{const r=await fetch(url,{...(opt||{}),signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+const KIND=t=>t.amenity==="hospital"?"rs":t.amenity==="clinic"?"klinik":t.amenity==="school"?"sekolah":t.highway==="motorway_junction"?"tol":(t.railway==="station"||t.railway==="halt")?"stasiun":t.amenity==="marketplace"?"pasar":t.shop==="supermarket"?"super":t.amenity==="place_of_worship"?"ibadah":t.leisure==="park"?"taman":null;
+async function getOSM(lat,lon,Rm,Rb){const a=f=>'nwr(around:'+Rm+','+lat+','+lon+')'+f+';';
+ const q='[out:json][timeout:50];('+a('[amenity~"^(hospital|clinic|school|marketplace|place_of_worship)$"]')+a('[highway=motorway_junction]')+a('[railway~"^(station|halt)$"]')+a('[shop=supermarket]')+a('[leisure=park]')+');out center tags qt;way(around:'+Rm+','+lat+','+lon+')[waterway~"^(river|canal)$"];out geom qt;way(around:'+Rb+','+lat+','+lon+')[building];out count;';
+ const js=await jget(OVP,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}},60000);
+ const poi=[],riv=[];let bld=null;
+ for(const e of js.elements){if(e.type==="count"){bld=+e.tags.ways||+e.tags.total||0;continue}
+  const t=e.tags||{};if(e.geometry&&t.waterway){riv.push(e.geometry);continue}
+  const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,k=KIND(t);if(la==null||!k)continue;
+  poi.push({lat:la,lon:lo,k,n:String(t.name||"")})}
+ return{poi,riv,bld}}
+async function getElev(pts){const out=[];for(let i=0;i<pts.length;i+=100){const ch=pts.slice(i,i+100);
+ const js=await jget("https://api.open-meteo.com/v1/elevation?latitude="+ch.map(p=>p.lat.toFixed(5)).join(",")+"&longitude="+ch.map(p=>p.lon.toFixed(5)).join(","));out.push(...js.elevation)}return out}
+async function getQuakes(lat,lon){const js=await jget("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude="+lat.toFixed(4)+"&longitude="+lon.toFixed(4)+"&maxradiuskm=150&minmagnitude=5&starttime=1976-01-01&orderby=magnitude&limit=500");
+ const f=js.features.map(x=>({m:x.properties.mag,y:new Date(x.properties.time).getFullYear(),d:km({lat,lon},{lat:x.geometry.coordinates[1],lon:x.geometry.coordinates[0]})}));
+ return{n:f.length,max:f[0]||null,near:f.filter(x=>x.d<50).length}}
+async function getHaz(svc,pts){const g={points:pts.map(p=>[+p.lon.toFixed(5),+p.lat.toFixed(5)]),spatialReference:{wkid:4326}};
+ const js=await jget(BNPB+svc+"/ImageServer/getSamples?geometry="+encodeURIComponent(JSON.stringify(g))+"&geometryType=esriGeometryMultipoint&returnFirstValueOnly=true&f=json",{},30000);
+ if(!js.samples)throw new Error("no samples");const v=new Array(pts.length).fill(null);
+ js.samples.forEach(s=>{const x=parseFloat(s.value);v[s.locationId]=isFinite(x)?x:0});return v}
+const near=(o,poi,k)=>{let d=1e9,b=null;for(const p of poi)if(p.k===k){const x=km(o,p);if(x<d){d=x;b=p}}return b?{d,p:b}:null};
+function riverDist(o,riv){let d=1e9;for(const g of riv)for(const p of g){const x=km(o,p);if(x<d)d=x}return d};
+const cnt=(o,poi,k,r)=>poi.filter(p=>p.k===k&&km(o,p)<=r).length;
+const lvl=v=>v==null?"Tidak ada data":v<.333?"Rendah":v<.666?"Sedang":"Tinggi";
+function score(a){const MISS=15,dd=k=>Math.min(a.dist[k]?.d??MISS,MISS);
+ let b;if(a.fl!=null)b=100-cl(a.fl*55+a.flHigh*30+(a.riv<.3?15:a.riv<1?6:0));
+ else b=100-cl((a.elev==null?20:a.elev<5?50:a.elev<15?35:a.elev<40?15:5)+(a.riv<.3?30:a.riv<1?15:0));
+ const t=100-cl((a.eq??.5)*30+(a.ls??0)*35+Math.min(25,(a.qk?.n??0)*.4)+Math.min(15,a.slope*.3));
+ const ac=100-cl(dd("rs")*4+dd("sekolah")*6+dd("tol")*1.5+dd("stasiun")*1.5+dd("pasar")*3);
+ const l=cl(30+Math.min(a.fac,12)*4+(dd("taman")<1.5?12:0));
+ a.s={b:Math.round(b),t:Math.round(t),a:Math.round(ac),l:Math.round(l)};return a}
+function build(o,r,i0,src,osm){const idx=[...Array(17).keys()].map(k=>i0+k),gv=arr=>arr?idx.map(i=>arr[i]):null;
+ const fl=gv(src.fl),ls=gv(src.ls),eq=gv(src.eq),el=gv(src.el),ok=x=>x!=null;
+ const a={lat:o.lat,lon:o.lon,r};
+ a.fl=fl?fl[0]:null;a.flHigh=fl?fl.filter(v=>v>=.666).length/17:0;a.flMax=fl?Math.max(...fl):null;
+ a.ls=ls?Math.max(...ls):null;a.eq=eq?eq[0]:null;
+ a.elev=el&&ok(el[0])?el[0]:null;a.slope=el?(Math.max(...el)-Math.min(...el))/Math.max(r,.5):0;a.elMin=el?Math.min(...el):null;
+ a.qk=src.qk;a.riv=osm?riverDist(o,osm.riv):99;a.dist={};
+ for(const k of["rs","klinik","sekolah","tol","stasiun","pasar","super","taman"])a.dist[k]=osm?near(o,osm.poi,k):null;
+ a.fac=osm?["sekolah","ibadah","taman","klinik"].reduce((t,k)=>t+cnt(o,osm.poi,k,r),0):0;
+ a.cnt=osm?{sekolah:cnt(o,osm.poi,"sekolah",r),ibadah:cnt(o,osm.poi,"ibadah",r),taman:cnt(o,osm.poi,"taman",r)}:null;
+ return score(a)}
 const total=a=>Math.round(K.reduce((t,k)=>t+a.s[k]*PRI[st.pri][k],0));
-function better(a){const out=[],dirs=["utara","timur laut","timur","tenggara","selatan","barat daya","barat","barat laut"];
- for(const dist of[Math.max(2,a.r*2),6,10])for(let k=0;k<8;k++){const ang=k*Math.PI/4,lat=a.lat+Math.cos(ang)*dist/111,lon=a.lon+Math.sin(ang)*dist/(111*Math.cos(a.lat*Math.PI/180));
-  if(!landProv(lat,lon))continue;const b=area(lat,lon,a.r);b.dir=dirs[k];b.dist=dist;if(total(b)>total(a))out.push(b)}
- out.sort((x,y)=>total(y)-total(x)||x.dist-y.dist);const pick=[];for(const b of out){if(pick.every(p=>km(p,b)>a.r*2+1))pick.push(b);if(pick.length===3)break}return pick}
+async function analyze(lat,lon,r,prog){
+ const d=Math.min(Math.max(r*2,3),10),cands=[];DIRS.forEach((dir,k)=>{const c=off(lat,lon,d,k*Math.PI/4);if(landProv(c.lat,c.lon)){c.dir=dir;c.dist=d;cands.push(c)}});
+ const centers=[{lat,lon},...cands],pts=centers.flatMap(c=>ringPts(c.lat,c.lon,r));
+ const Rm=Math.min(Math.round(d*1000+Math.max(r,5)*1000),20000),Rb=Math.min(r,2)*1000;
+ const job=(name,p)=>p.then(v=>{prog(name,true);return v},e=>{prog(name,false);return null});
+ const[osm,el,qk,fl,ls,eq]=await Promise.all([job("osm",getOSM(lat,lon,Rm,Rb)),job("elev",getElev(pts)),job("usgs",getQuakes(lat,lon)),
+  job("banjir",getHaz("INDEKS_BAHAYA_BANJIR",pts)),job("longsor",getHaz("INDEKS_BAHAYA_TANAHLONGSOR",pts)),job("gempa",getHaz("INDEKS_BAHAYA_GEMPABUMI",pts))]);
+ const src={el,qk,fl,ls,eq};const main=build({lat,lon},r,0,src,osm);main.bld=osm?.bld??null;main.Rb=Rb/1000;main.osm=osm;main.src={osm:!!osm,el:!!el,qk:!!qk,fl:!!fl,ls:!!ls,eq:!!eq};
+ main.cands=cands.map((c,j)=>{const b=build(c,r,(j+1)*17,src,osm);b.dir=c.dir;b.dist=c.dist;return b});
+ return main}
+function better(a){const out=a.cands.filter(b=>total(b)>total(a)).sort((x,y)=>total(y)-total(x));return out.slice(0,3)}
 // peta satelit
 {const mq=matchMedia("(max-width:1023px)"),P=document.getElementById("panel"),M=document.getElementById("mobpanel");const mv=()=>{if(mq.matches){M.appendChild(P);P.classList.remove("max-lg:hidden")}else{document.getElementById("map").parentElement.appendChild(P)}};mv();mq.addEventListener("change",mv)}
 const map=L.map("map",{zoomControl:false,worldCopyJump:true}).setView([-2.5,118],5);
@@ -261,51 +298,58 @@ map.on("mousemove",e=>{const c=$("coord");if(c)c.textContent=e.latlng.lat.toFixe
 $("rads").innerHTML=RADS.map(r=>'<button role="radio" data-r="'+r+'">'+r+' km</button>').join("");
 function radUI(){$("rads").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",+b.dataset.r===st.r))}
 $("rads").querySelectorAll("button").forEach(b=>b.onclick=()=>{st.r=+b.dataset.r;radUI();if(st.p)choose(st.p[0],st.p[1],true);save()});
-const TIP={b:"Tanya warga setinggi apa air saat banjir besar terakhir, cari bekas garis air di tembok, dan cek peta InaRISK.",t:"Lihat retakan di jalan dan bangunan sekitar, cek kemiringan lereng, dan tanyakan riwayat gempa atau longsor.",a:"Coba perjalanan ke tempat kerja di jam sibuk, bukan hari libur.",l:"Datang malam hari dan akhir pekan untuk melihat keramaian, parkir dan keamanan."};
+const TIP={b:"Tanya warga setinggi apa air saat banjir besar terakhir, cari bekas garis air di tembok, dan cek peta InaRISK.",t:"Lihat retakan di jalan dan bangunan sekitar, cek kemiringan lereng, dan tanyakan riwayat gempa atau longsor ke warga.",a:"Coba perjalanan ke tempat kerja dan rumah sakit terdekat di jam sibuk, bukan hari libur.",l:"Datang malam hari dan akhir pekan untuk melihat keramaian, parkir dan keamanan."};
 function landProv(lat,lon){let p=prov(lat,lon);if(p)return p;for(const d of[.01,.02,.03])for(let k=0;k<8;k++){const a=k*Math.PI/4;p=prov(lat+Math.cos(a)*d,lon+Math.sin(a)*d);if(p)return p}return null}
+const SRC={osm:"Fasilitas & sungai · OpenStreetMap",elev:"Ketinggian tanah · Copernicus DEM (Open-Meteo)",usgs:"Riwayat gempa · USGS",banjir:"Bahaya banjir · InaRISK BNPB",longsor:"Bahaya longsor · InaRISK BNPB",gempa:"Bahaya gempa · InaRISK BNPB"};
+const mk=L.layerGroup().addTo(map);let aq=0;
 function choose(lat,lon,center){lon=((lon+180)%360+360)%360-180;const pv=landProv(lat,lon);
  if(!pv){$("hint").textContent="Titik itu di laut. Klik di daratan.";return}
- $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan.";st.p=[+lat.toFixed(4),+lon.toFixed(4)];cur=area(lat,lon,st.r);cur.pv=pv;alts=better(cur);
- if(center)map.fitBounds(L.latLng(lat,lon).toBounds(Math.max(st.r*9,8)*1000));drawOv();
- render();pasar(lat,lon);save()}
+ const id=++aq;$("hint").textContent="Mengambil data asli untuk titik ini…";st.p=[+lat.toFixed(4),+lon.toFixed(4)];cur=null;alts=[];mk.clearLayers();ov.clearLayers();
+ L.circle([lat,lon],{radius:st.r*1000,color:"#fff",weight:3,dashArray:"4 6",fillOpacity:.08,interactive:false}).addTo(ov);
+ if(center)map.fitBounds(L.latLng(lat,lon).toBounds(Math.max(st.r*9,8)*1000));
+ const stt={};Object.keys(SRC).forEach(k=>stt[k]=0);
+ const draw=()=>{$("sum").innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-2">Mengambil data asli…</h3><ul class="text-sm space-y-1.5 pb-4">'+Object.keys(SRC).map(k=>'<li class="flex justify-between gap-3"><span class="text-slate-600">'+SRC[k]+'</span><b style="color:'+(stt[k]===1?"#2a9d8f":stt[k]===-1?"#c0392b":"#94a3b8")+'">'+(stt[k]===1?"selesai":stt[k]===-1?"gagal":"menunggu")+'</b></li>').join("")+'</ul>'};
+ draw();$("det").hidden=true;$("pasar").hidden=true;$("cmp").hidden=true;save();
+ analyze(lat,lon,st.r,(k,ok)=>{if(id!==aq)return;stt[{osm:"osm",elev:"elev",usgs:"usgs",banjir:"banjir",longsor:"longsor",gempa:"gempa"}[k]]=ok?1:-1;draw()}).then(a=>{
+  if(id!==aq)return;cur=a;cur.pv=pv;cur.nc=nearCity(lat,lon);alts=better(cur);ov.clearLayers();drawOv();render();markers();
+  $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan."})}
+const km1=v=>v==null?"tidak ditemukan":dec(v.d)+" km"+(v.p.n?" ("+v.p.n+")":"");
 function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return}
  const t=total(a),srt=[...K].sort((x,y)=>a.s[x]-a.s[y]),lo=srt[0],hi=srt[3];
  const word=t>=75?"Layak dipertimbangkan":t>=55?"Cukup, dengan catatan":t>=35?"Perlu hati-hati":"Berisiko tinggi";
- const where=a.d<3?"di "+a.c.n:dec(a.d)+" km dari pusat "+a.c.n;
+ const where=a.nc.d<3?"di "+a.nc.c.n:dec(a.nc.d)+" km dari pusat "+a.nc.c.n;
+ const fail=Object.entries(a.src).filter(([k,v])=>!v).map(([k])=>({osm:"OpenStreetMap",el:"ketinggian",qk:"USGS",fl:"InaRISK banjir",ls:"InaRISK longsor",eq:"InaRISK gempa"}[k]));
  $("sum").innerHTML='<div class="top"><div class="score" style="--v:'+t+';--c:'+col(t)+'"><b><span>'+t+'<small>dari 100</small></span></b></div><div><h2>Radius '+a.r+' km</h2><p>'+esc(where)+', '+esc(a.pv)+'</p><p class="co">'+dec(a.lat,4)+'; '+dec(a.lon,4)+'</p><p style="color:'+col(t)+';font-weight:700">'+word+'</p></div></div>'+
  '<p class="verdict">Kekuatan utama: <b>'+NAME[hi].toLowerCase()+'</b>. Perhatian utama: <b>'+NAME[lo].toLowerCase()+'</b>. '+TIP[lo]+'</p>'+
  '<div class="subs">'+K.map(k=>'<div class="bar"><span>'+NAME[k]+'</span><div><i style="width:'+a.s[k]+'%;background:'+col(a.s[k])+'"></i></div><b>'+a.s[k]+'</b></div>').join("")+'</div>'+
- '<div class="pri" style="margin-top:14px"><label for="pr">Prioritas saya</label><select id="pr">'+[["seimbang","Seimbang"],["banjir","Aman dari banjir"],["akses","Dekat jalan tol dan RS"],["keluarga","Lingkungan keluarga"]].map(([v,l])=>'<option value="'+v+'"'+(v===st.pri?" selected":"")+'>'+l+'</option>').join("")+'</select></div><p class="note">Data contoh, bukan data resmi.</p>';
+ '<div class="pri" style="margin-top:14px"><label for="pr">Prioritas saya</label><select id="pr">'+[["seimbang","Seimbang"],["banjir","Aman dari banjir"],["akses","Dekat RS, sekolah, tol"],["keluarga","Lingkungan keluarga"]].map(([v,l])=>'<option value="'+v+'"'+(v===st.pri?" selected":"")+'>'+l+'</option>').join("")+'</select></div>'+
+ '<p class="note">Data asli dari InaRISK BNPB, USGS, OpenStreetMap dan Copernicus DEM. Skor adalah penilaian ceklahan dari data itu, bukan penilaian resmi.'+(fail.length?' <b style="color:#c0392b">Gagal dimuat: '+esc(fail.join(", "))+'.</b>':'')+'</p>';
  $("pr").onchange=e=>{st.pri=e.target.value;alts=better(cur);drawOv();render();save()};
- const lv=(v,a,b)=>v<a?"Rendah":v<b?"Sedang":"Tinggi";
- const T={b:[["Kejadian banjir 5 tahun terakhir",a.kj+" kali"],["Genangan tertinggi dalam radius",a.gn+" cm"],["Bagian radius yang sering banjir",Math.round(a.floodPart*100)+"%"]],
-  t:[["Penurunan muka tanah",dec(a.sb)+" cm per tahun"],["Bahaya gempa",lv(a.qk,.35,.6)],["Bahaya longsor",lv(a.ls,.15,.35)]],
-  p:[["Kepadatan rata-rata",fmt(a.dn)+" jiwa/km²"],["Perkiraan penduduk dalam radius",fmt(Math.round(a.dn*Math.PI*a.r*a.r/100)*100)+" jiwa"],["Tingkat kriminalitas",["","Sangat rendah","Rendah","Sedang","Tinggi","Sangat tinggi"][a.kr]]],
-  a:[["Jarak ke gerbang tol",dec(a.tol)+" km"],["Jarak ke rumah sakit",dec(a.rs)+" km"],["Jarak ke pusat "+a.c.n,dec(a.d)+" km"],["Harga tanah rata-rata","Rp "+dec(a.hg)+" juta/m²"]]};
- const TABS=[["b","Banjir"],["t","Tanah"],["p","Penduduk"],["a","Akses & harga"]];
+ const pct=v=>Math.round(v*100)+"%";
+ const T={b:[["Bahaya banjir di titik (InaRISK)",lvl(a.fl)+(a.fl!=null?" · "+dec(a.fl,2):"")],["Bagian radius dengan bahaya banjir tinggi",a.fl!=null?pct(a.flHigh):"Tidak ada data"],["Ketinggian tanah",a.elev!=null?Math.round(a.elev)+" m di atas laut":"Tidak ada data"],["Sungai atau kanal terdekat",a.riv<50?dec(a.riv)+" km":"tidak ditemukan"]],
+  t:[["Bahaya gempa di titik (InaRISK)",lvl(a.eq)],["Bahaya longsor tertinggi dalam radius (InaRISK)",lvl(a.ls)],["Gempa M5+ dalam 150 km sejak 1976 (USGS)",a.qk?a.qk.n+" kali":"Tidak ada data"],["Gempa terbesar",a.qk?.max?"M"+dec(a.qk.max.m)+", "+a.qk.max.y+", "+Math.round(a.qk.max.d)+" km":"Tidak ada"],["Selisih ketinggian dalam radius",a.elMin!=null?Math.round(a.slope*Math.max(a.r,.5))+" m":"Tidak ada data"]],
+  p:[["Bangunan tercatat dalam "+dec(a.Rb,0)+" km (OpenStreetMap)",a.bld!=null?fmt(a.bld):"Tidak ada data"],["Sekolah dalam radius",a.cnt?String(a.cnt.sekolah):"-"],["Tempat ibadah dalam radius",a.cnt?String(a.cnt.ibadah):"-"],["Taman dalam radius",a.cnt?String(a.cnt.taman):"-"]],
+  a:[["Rumah sakit terdekat",km1(a.dist.rs)],["Klinik terdekat",km1(a.dist.klinik)],["Sekolah terdekat",km1(a.dist.sekolah)],["Gerbang tol terdekat",km1(a.dist.tol)],["Stasiun kereta terdekat",km1(a.dist.stasiun)],["Harga tanah","Belum tersedia (rencana: ZNT BHUMI)"]]};
+ const NOTE={b:"Sumber: InaRISK BNPB (indeks bahaya 0 sampai 1), Copernicus DEM, OpenStreetMap.",t:"Sumber: InaRISK BNPB, katalog gempa USGS, Copernicus DEM.",p:"Sumber: OpenStreetMap. Bisa ada bangunan atau fasilitas yang belum tercatat.",a:"Jarak garis lurus dari titik Anda. Sumber: OpenStreetMap."};
+ const TABS=[["b","Banjir"],["t","Tanah & gempa"],["p","Lingkungan"],["a","Akses"]];
  $("det").hidden=false;
- $("det").innerHTML='<div class="tabs" role="tablist">'+TABS.map(([k,l])=>'<button role="tab" data-t="'+k+'" aria-selected="'+(st.tab===k)+'">'+l+'</button>').join("")+'</div><dl>'+T[st.tab].map(([d,v])=>'<dt>'+esc(d)+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl><p class="note">Semua angka adalah contoh untuk prototipe.</p>';
+ $("det").innerHTML='<div class="tabs" role="tablist">'+TABS.map(([k,l])=>'<button role="tab" data-t="'+k+'" aria-selected="'+(st.tab===k)+'">'+l+'</button>').join("")+'</div><dl>'+T[st.tab].map(([d,v])=>'<dt>'+esc(d)+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl><p class="note pb-3">'+NOTE[st.tab]+'</p>';
  $("det").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render();save()});
  $("cmp").hidden=false;
- $("cmp").innerHTML=(alts.length?alts.map((b,j)=>{const tb=total(b),win=K.filter(k=>b.s[k]-a.s[k]>=8).map(k=>NAME[k].toLowerCase()),dp=Math.round((b.hg-a.hg)/a.hg*100);
-  return'<div class="alt" role="button" tabindex="0" data-j="'+j+'"><strong>'+String.fromCharCode(65+j)+'. '+b.dist+' km ke '+b.dir+'</strong><span class="d">'+tb+' (+'+(tb-t)+')</span><p>'+(win.length?"Lebih baik di "+win.join(" dan ")+". ":"")+'Harga tanah Rp '+dec(b.hg)+' juta/m² ('+(dp>0?"+":"")+dp+'%).</p><div class="vs"><span>Titik Anda</span><i style="width:'+t+'%;background:'+col(t)+'"></i><span>Titik '+String.fromCharCode(65+j)+'</span><i style="width:'+tb+'%;background:'+col(tb)+'"></i></div></div>'}).join("")+'<p class="note">Klik salah satu kartu untuk pindah ke titik itu. Data contoh.</p>':'<p class="empty">Dalam 10 km ke delapan arah, tidak ada titik dengan skor lebih tinggi menurut prioritas Anda.</p>');
+ $("cmp").innerHTML=(alts.length?alts.map((b,j)=>{const tb=total(b),win=K.filter(k=>b.s[k]-a.s[k]>=8).map(k=>NAME[k].toLowerCase());
+  return'<div class="alt" role="button" tabindex="0" data-j="'+j+'"><strong>'+String.fromCharCode(65+j)+'. '+b.dist+' km ke '+b.dir+'</strong><span class="d">'+tb+' (+'+(tb-t)+')</span><p>'+(win.length?"Lebih baik di "+win.join(" dan ")+". ":"")+'Bahaya banjir '+lvl(b.fl).toLowerCase()+', RS terdekat '+(b.dist.rs?dec(b.dist.rs.d)+' km':'jauh')+'.</p><div class="vs"><span>Titik Anda</span><i style="width:'+t+'%;background:'+col(t)+'"></i><span>Titik '+String.fromCharCode(65+j)+'</span><i style="width:'+tb+'%;background:'+col(tb)+'"></i></div></div>'}).join("")+'<p class="note" style="color:rgba(255,255,255,.6)">Klik salah satu kartu untuk pindah ke titik itu. Dinilai dengan data dan cara yang sama.</p>':'<p class="empty" style="color:rgba(255,255,255,.75)">Dalam '+(a.cands[0]?.dist??"")+' km ke delapan arah, tidak ada titik dengan skor lebih tinggi menurut prioritas Anda.</p>');
  $("cmp").querySelectorAll(".alt").forEach(el=>{const go=()=>{const b=alts[+el.dataset.j];choose(b.lat,b.lon,true)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+ pasarCard();
 }
-// pasar terdekat (data asli OpenStreetMap lewat Overpass)
-const mk=L.layerGroup().addTo(map);let pq=0;
-async function pasar(lat,lon){const id=++pq,el=$("pasar"),R=Math.max(st.r,3)*1000;mk.clearLayers();el.hidden=false;
- el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3><p class="empty pb-4">Mencari pasar dalam '+R/1000+' km…</p>';
- const q='[out:json][timeout:20];(nwr(around:'+R+','+lat+','+lon+')[amenity=marketplace];nwr(around:'+R+','+lat+','+lon+')[shop=supermarket];);out center 60;';
- try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
-  if(!r.ok)throw new Error(r.status);const js=await r.json();if(id!==pq)return;
-  const all=js.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return{lat:la,lon:lo,pasar:t.amenity==="marketplace",n:String(t.name||(t.amenity==="marketplace"?"Pasar tanpa nama":"Supermarket tanpa nama")),d:km({lat,lon},{lat:la,lon:lo})}}).filter(x=>x.lat!=null).sort((a,b)=>a.d-b.d);
-  const ps=all.filter(x=>x.pasar).slice(0,5),sm=all.filter(x=>!x.pasar).slice(0,3);
-  [...ps,...sm].forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:"#fff",weight:2,fillColor:x.pasar?"#c8553d":"#2b7489",fillOpacity:1}).addTo(mk).bindTooltip((x.pasar?"Pasar: ":"Supermarket: ")+esc(x.n)+" · "+dec(x.d)+" km",{direction:"top",offset:[0,-6]}));
-  const row=x=>'<li class="flex justify-between gap-3 py-2 border-b border-brand-900/10"><span class="min-w-0 truncate"><span class="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style="background:'+(x.pasar?"#c8553d":"#2b7489")+'"></span>'+esc(x.n)+'</span><b class="text-brand-800 shrink-0">'+dec(x.d)+' km</b></li>';
-  el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3>'+(ps.length?'<ul class="text-sm">'+ps.map(row).join("")+'</ul>':'<p class="empty">Tidak ada pasar tercatat dalam '+R/1000+' km.</p>')+
-   (sm.length?'<h3 class="text-sm font-bold text-brand-900 mt-4 mb-1">Supermarket terdekat</h3><ul class="text-sm">'+sm.map(row).join("")+'</ul>':'')+
-   '<p class="note pb-3">Data asli dari OpenStreetMap, dihitung lurus dari titik Anda. Bisa ada pasar yang belum tercatat.</p>'}
- catch(e){if(id!==pq)return;el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3><p class="empty pb-4">Data pasar gagal dimuat. Coba pilih titiknya lagi sebentar lagi.</p>'}}
+function markers(){mk.clearLayers();const a=cur;if(!a?.osm)return;const C={pasar:"#c8553d",super:"#2b7489",rs:"#c0392b"},N={pasar:"Pasar",super:"Supermarket",rs:"Rumah sakit"};
+ const R=Math.max(a.r,3);a.osm.poi.filter(p=>C[p.k]&&km(a,p)<=R).forEach(p=>L.circleMarker([p.lat,p.lon],{radius:6,color:"#fff",weight:2,fillColor:C[p.k],fillOpacity:1}).addTo(mk).bindTooltip(N[p.k]+": "+esc(p.n||"tanpa nama")+" · "+dec(km(a,p))+" km",{direction:"top",offset:[0,-6]}))}
+function pasarCard(){const el=$("pasar"),a=cur;el.hidden=false;
+ if(!a.osm){el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3><p class="empty pb-4">Data OpenStreetMap gagal dimuat. Pilih titiknya lagi sebentar lagi.</p>';return}
+ const list=k=>a.osm.poi.filter(p=>p.k===k).map(p=>({...p,d:km(a,p)})).sort((x,y)=>x.d-y.d),ps=list("pasar").slice(0,5),sm=list("super").slice(0,3);
+ const row=(x,c)=>'<li class="flex justify-between gap-3 py-2 border-b border-brand-900/10"><span class="min-w-0 truncate"><span class="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style="background:'+c+'"></span>'+esc(x.n||"Tanpa nama")+'</span><b class="text-brand-800 shrink-0">'+dec(x.d)+' km</b></li>';
+ el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3>'+(ps.length?'<ul class="text-sm">'+ps.map(x=>row(x,"#c8553d")).join("")+'</ul>':'<p class="empty">Tidak ada pasar tercatat di sekitar titik ini.</p>')+
+  (sm.length?'<h3 class="text-sm font-bold text-brand-900 mt-4 mb-1">Supermarket terdekat</h3><ul class="text-sm">'+sm.map(x=>row(x,"#2b7489")).join("")+'</ul>':'')+
+  '<p class="note pb-3">Sumber: OpenStreetMap. Jarak garis lurus. Bisa ada pasar yang belum tercatat.</p>'}
 // pencarian
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").trim();
 let hits=[],hi=-1;
