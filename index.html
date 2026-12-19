@@ -126,7 +126,7 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
     <div class="relative"><div class="w-14 h-14 rounded-2xl bg-clay-500 text-white grid place-items-center mb-5 shadow-lg shadow-clay-900/20"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
       <h3 class="text-xl font-bold text-brand-900 mb-2">Pilih radiusnya</h3><p class="text-slate-600 leading-relaxed">1 km untuk lingkungan sekitar rumah, sampai 10 km untuk melihat kawasan yang lebih luas.</p></div>
     <div class="relative"><div class="w-14 h-14 rounded-2xl bg-brand-700 text-white grid place-items-center mb-5 shadow-lg shadow-brand-900/20"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M4 21h16"/></svg></div>
-      <h3 class="text-xl font-bold text-brand-900 mb-2">Baca laporannya</h3><p class="text-slate-600 leading-relaxed">Skor 0 sampai 100, rincian risikonya, hal yang perlu dicek di lapangan, dan titik terdekat yang lebih baik.</p></div>
+      <h3 class="text-xl font-bold text-brand-900 mb-2">Baca laporannya</h3><p class="text-slate-600 leading-relaxed">Skor 0 sampai 100, rincian risikonya, pasar terdekat, hal yang perlu dicek di lapangan, dan titik terdekat yang lebih baik.</p></div>
   </div>
 </section>
 
@@ -154,6 +154,7 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
       <div id="panel" class="float max-lg:hidden">
         <div class="card" id="sum"><h3 class="text-sm font-bold text-brand-900 mb-2">Laporan lokasi</h3><p class="empty pb-4">Klik satu titik di peta satelit, atau cari alamat, nama jalan, kelurahan, atau kota di mana saja di Indonesia.</p></div>
         <div class="card" id="det" hidden></div>
+        <div class="card" id="pasar" hidden></div>
       </div>
     </div>
   </div>
@@ -266,7 +267,7 @@ function choose(lat,lon,center){lon=((lon+180)%360+360)%360-180;const pv=landPro
  if(!pv){$("hint").textContent="Titik itu di laut. Klik di daratan.";return}
  $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan.";st.p=[+lat.toFixed(4),+lon.toFixed(4)];cur=area(lat,lon,st.r);cur.pv=pv;alts=better(cur);
  if(center)map.fitBounds(L.latLng(lat,lon).toBounds(Math.max(st.r*9,8)*1000));drawOv();
- render();save()}
+ render();pasar(lat,lon);save()}
 function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return}
  const t=total(a),srt=[...K].sort((x,y)=>a.s[x]-a.s[y]),lo=srt[0],hi=srt[3];
  const word=t>=75?"Layak dipertimbangkan":t>=55?"Cukup, dengan catatan":t>=35?"Perlu hati-hati":"Berisiko tinggi";
@@ -290,6 +291,21 @@ function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return
   return'<div class="alt" role="button" tabindex="0" data-j="'+j+'"><strong>'+String.fromCharCode(65+j)+'. '+b.dist+' km ke '+b.dir+'</strong><span class="d">'+tb+' (+'+(tb-t)+')</span><p>'+(win.length?"Lebih baik di "+win.join(" dan ")+". ":"")+'Harga tanah Rp '+dec(b.hg)+' juta/m² ('+(dp>0?"+":"")+dp+'%).</p><div class="vs"><span>Titik Anda</span><i style="width:'+t+'%;background:'+col(t)+'"></i><span>Titik '+String.fromCharCode(65+j)+'</span><i style="width:'+tb+'%;background:'+col(tb)+'"></i></div></div>'}).join("")+'<p class="note">Klik salah satu kartu untuk pindah ke titik itu. Data contoh.</p>':'<p class="empty">Dalam 10 km ke delapan arah, tidak ada titik dengan skor lebih tinggi menurut prioritas Anda.</p>');
  $("cmp").querySelectorAll(".alt").forEach(el=>{const go=()=>{const b=alts[+el.dataset.j];choose(b.lat,b.lon,true)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
 }
+// pasar terdekat (data asli OpenStreetMap lewat Overpass)
+const mk=L.layerGroup().addTo(map);let pq=0;
+async function pasar(lat,lon){const id=++pq,el=$("pasar"),R=Math.max(st.r,3)*1000;mk.clearLayers();el.hidden=false;
+ el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3><p class="empty pb-4">Mencari pasar dalam '+R/1000+' km…</p>';
+ const q='[out:json][timeout:20];(nwr(around:'+R+','+lat+','+lon+')[amenity=marketplace];nwr(around:'+R+','+lat+','+lon+')[shop=supermarket];);out center 60;';
+ try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
+  if(!r.ok)throw new Error(r.status);const js=await r.json();if(id!==pq)return;
+  const all=js.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,t=e.tags||{};return{lat:la,lon:lo,pasar:t.amenity==="marketplace",n:String(t.name||(t.amenity==="marketplace"?"Pasar tanpa nama":"Supermarket tanpa nama")),d:km({lat,lon},{lat:la,lon:lo})}}).filter(x=>x.lat!=null).sort((a,b)=>a.d-b.d);
+  const ps=all.filter(x=>x.pasar).slice(0,5),sm=all.filter(x=>!x.pasar).slice(0,3);
+  [...ps,...sm].forEach(x=>L.circleMarker([x.lat,x.lon],{radius:7,color:"#fff",weight:2,fillColor:x.pasar?"#c8553d":"#2b7489",fillOpacity:1}).addTo(mk).bindTooltip((x.pasar?"Pasar: ":"Supermarket: ")+esc(x.n)+" · "+dec(x.d)+" km",{direction:"top",offset:[0,-6]}));
+  const row=x=>'<li class="flex justify-between gap-3 py-2 border-b border-brand-900/10"><span class="min-w-0 truncate"><span class="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style="background:'+(x.pasar?"#c8553d":"#2b7489")+'"></span>'+esc(x.n)+'</span><b class="text-brand-800 shrink-0">'+dec(x.d)+' km</b></li>';
+  el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3>'+(ps.length?'<ul class="text-sm">'+ps.map(row).join("")+'</ul>':'<p class="empty">Tidak ada pasar tercatat dalam '+R/1000+' km.</p>')+
+   (sm.length?'<h3 class="text-sm font-bold text-brand-900 mt-4 mb-1">Supermarket terdekat</h3><ul class="text-sm">'+sm.map(row).join("")+'</ul>':'')+
+   '<p class="note pb-3">Data asli dari OpenStreetMap, dihitung lurus dari titik Anda. Bisa ada pasar yang belum tercatat.</p>'}
+ catch(e){if(id!==pq)return;el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Pasar terdekat</h3><p class="empty pb-4">Data pasar gagal dimuat. Coba pilih titiknya lagi sebentar lagi.</p>'}}
 // pencarian
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").trim();
 let hits=[],hi=-1;
