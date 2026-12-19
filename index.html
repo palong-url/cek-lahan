@@ -241,8 +241,8 @@ function better(a){const out=[],dirs=["utara","timur laut","timur","tenggara","s
 {const mq=matchMedia("(max-width:1023px)"),P=document.getElementById("panel"),M=document.getElementById("mobpanel");const mv=()=>{if(mq.matches){M.appendChild(P);P.classList.remove("max-lg:hidden")}else{document.getElementById("map").parentElement.appendChild(P)}};mv();mq.addEventListener("change",mv)}
 const map=L.map("map",{zoomControl:false,worldCopyJump:true}).setView([-2.5,118],5);
 L.control.zoom({position:"bottomleft"}).addTo(map);
-const sat=L.layerGroup([L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Citra satelit: Esri, Maxar, Earthstar Geographics"}),
- L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19})]).addTo(map);
+const sat=L.layerGroup([L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:17,attribution:"Citra satelit: Esri, Maxar, Earthstar Geographics"}),
+ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:17})]).addTo(map);
 const osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"});
 L.control.layers({"Satelit":sat,"Peta jalan":osm},null,{position:"bottomleft"}).addTo(map);
 const ov=L.layerGroup().addTo(map);
