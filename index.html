@@ -78,16 +78,35 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
 .faq summary::after{content:"+";flex:none;width:28px;height:28px;border-radius:8px;background:#fbeee9;color:#c8553d;display:grid;place-items:center;font-weight:800}.faq details[open] summary::after{content:"\2212";background:#c8553d;color:#fff}
 .faq details p{color:#475569;margin-top:10px;line-height:1.65;max-width:62ch}
 @media(prefers-reduced-motion:reduce){.feat,.who{transition:none}}
+html{scroll-padding-top:72px}
+#top{transition:background .25s,box-shadow .25s}#top.stuck{background:rgba(5,28,35,.92);backdrop-filter:blur(10px);box-shadow:0 8px 30px -12px rgba(0,0,0,.5)}#top.stuck .hd{height:64px}
+.hd{transition:height .25s}.hq{opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .2s}#top.stuck .hq{opacity:1;pointer-events:auto;transform:none}
+.btn-p{padding:10px 16px;border-radius:12px;background:#c8553d;color:#fff;font-weight:700;font-size:13px}.btn-p:hover{background:#ad4430}
+.btn-s{padding:10px 16px;border-radius:12px;background:#eef6f8;color:#0f4c5c;font-weight:700;font-size:13px;border:1px solid rgba(15,76,92,.15)}.btn-s:hover{background:#d5e9ee}
+.es{text-align:center;padding:18px 6px 22px;display:flex;flex-direction:column;align-items:center}.es h3{font-weight:800;color:#082b35;font-size:17px;margin-top:6px}.es p{color:#64748b;font-size:14px;line-height:1.55;margin-top:4px;max-width:30ch}
+.es-dark{display:flex;align-items:center;gap:20px;padding:22px;border-radius:18px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2)}
+@media(max-width:639px){.es-dark{flex-direction:column;align-items:flex-start}}
+.es-sm{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:#faf6ef}.es-sm p{font-size:13px;color:#64748b;line-height:1.5}.es-ic{flex:none;width:34px;height:34px;border-radius:10px;background:#fdf3ef;color:#c8553d;display:grid;place-items:center}.es-ic svg{width:18px;height:18px}
+.pcol,.pmini{display:none}
+@media(min-width:1024px){.pcol{display:grid;place-items:center;position:sticky;top:8px;float:right;margin:8px 8px -40px 0;z-index:5;width:30px;height:30px;border-radius:9px;background:#eef6f8;color:#0f4c5c}.pcol:hover{background:#d5e9ee}.pcol svg{width:16px;height:16px}
+#panel{transition:width .25s}#panel.min{width:72px;bottom:auto;overflow:hidden}#panel.min>.card,#panel.min .pcol{display:none}
+#panel.min .pmini{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:12px 0}.pmini span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:#0f4c5c}.pmini small{font-size:10px;font-weight:700;color:#475569}}
+.swipe-hint[hidden]{display:none!important}.swipe-hint{display:none;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:10px}
+@media(max-width:639px){.swipe:not([hidden]){display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:4px 2px 14px;margin:0 -24px;padding-left:24px;padding-right:24px;scrollbar-width:none}.swipe::-webkit-scrollbar{display:none}
+.swipe>*{flex:0 0 84%;scroll-snap-align:center}.swipe>.note,.swipe>.empty{flex-basis:84%}
+.swipe-hint{display:flex}}
+@media(prefers-reduced-motion:reduce){#top,.hd,.hq,#panel{transition:none}}
 </style>
 </head>
 <body class="antialiased selection:bg-clay-200 selection:text-brand-950">
-<header class="absolute top-0 inset-x-0 z-[3000]">
-  <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+<header id="top" class="fixed top-0 inset-x-0 z-[3000]">
+  <div class="hd max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
     <a href="#" class="flex items-center gap-2.5 text-white">
       <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#c8553d"/><path d="M8 21l5-6 4 4 3-3 4 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="10" r="2.6" fill="#fae3da"/></svg>
       <span class="font-extrabold tracking-tight text-xl">cek<span class="text-clay-300">lahan</span></span>
     </a>
-    <nav class="hidden md:flex items-center gap-8 text-sm text-white/75 font-semibold">
+    <form id="hq" class="hq flex-1 max-w-sm relative" role="search" autocomplete="off"><input id="hqi" type="search" placeholder="Cari alamat atau kota…" aria-label="Cari lokasi" class="w-full pl-10 pr-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-white/50 focus:outline-none focus:bg-white focus:text-brand-900 focus:placeholder:text-slate-400"><svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg></form>
+    <nav class="hidden lg:flex items-center gap-7 text-sm text-white/75 font-semibold shrink-0">
       <a href="#fitur" class="hover:text-white">Fitur</a>
       <a href="#peta" class="hover:text-white">Cek lokasi</a>
       <a href="#untuk" class="hover:text-white">Untuk siapa</a>
@@ -218,8 +237,10 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
         <div class="flex items-center gap-1.5 mt-2.5 text-xs font-bold text-slate-600" role="radiogroup" aria-label="Radius"><span class="mr-1">Radius</span><span id="rads" class="flex flex-wrap gap-1.5"></span></div>
       </div>
       <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] float px-4 py-2 text-xs text-slate-600 max-w-[calc(100%-2rem)] hidden sm:flex gap-3"><span id="hint">Klik di daratan untuk memilih titik.</span><span id="coord" class="font-bold text-brand-800">-2.5000°, 118.0000°</span></div>
-      <div id="panel" class="float max-lg:hidden">
-        <div class="card" id="sum"><h3 class="text-sm font-bold text-brand-900 mb-2">Laporan lokasi</h3><p class="empty pb-4">Klik satu titik di peta satelit, atau cari alamat, nama jalan, kelurahan, atau kota di mana saja di Indonesia.</p></div>
+      <div id="panel" class="float max-lg:hidden"><button type="button" id="pcol" class="pcol" aria-label="Kecilkan panel laporan" aria-expanded="true" title="Kecilkan panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="pmini" class="pmini" aria-label="Buka panel laporan"><span id="pmv">–</span><small>Laporan</small></button>
+        <div class="card" id="sum"><div class="es"><svg viewBox="0 0 120 96" class="w-32 h-24" aria-hidden="true"><ellipse cx="60" cy="78" rx="44" ry="12" fill="#eef6f8"/><ellipse cx="60" cy="78" rx="30" ry="8" fill="none" stroke="#2b7489" stroke-width="2" stroke-dasharray="4 5"/><path d="M60 74s-18-17-18-31a18 18 0 0136 0c0 14-18 31-18 31z" fill="#c8553d"/><circle cx="60" cy="43" r="7" fill="#fff"/><path d="M92 20l4-6M98 30l7-2M86 14l1-7" stroke="#e0a21b" stroke-width="3" stroke-linecap="round"/></svg>
+          <h3>Belum ada lokasi dipilih</h3><p>Klik satu titik di peta satelit, atau cari alamat, kelurahan, atau kota di mana saja di Indonesia.</p>
+          <div class="flex flex-wrap justify-center gap-2 mt-4"><button type="button" data-act="gps" class="btn-p">Pakai lokasi saya</button><button type="button" data-act="demo" class="btn-s">Coba contoh: Bekasi</button></div></div></div>
         <div class="card" id="det" hidden></div>
         <div class="card" id="harga" hidden></div>
         <div class="card" id="pasar" hidden></div>
@@ -233,15 +254,16 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
     <div id="mobpanel" class="lg:hidden mb-10 rounded-2xl overflow-hidden"></div>
     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-1">Titik sekitar yang lebih baik</h2>
     <p class="text-white/70 mb-6">Dicari pada jarak 2 sampai 10 km ke delapan arah, dengan radius yang sama.</p>
-    <div id="cmp" hidden></div>
-    <div id="cmp0" class="p-5 rounded-2xl bg-white/5 border border-white/10 text-sm text-white/75">Belum ada titik yang dipilih. Pilih lokasi di peta untuk melihat perbandingannya.</div>
+    <p class="swipe-hint text-clay-300" id="cmph" hidden>Geser untuk melihat titik lainnya →</p><div id="cmp" class="swipe" hidden></div>
+    <div id="cmp0" class="es-dark"><svg viewBox="0 0 96 64" class="w-24 h-16 shrink-0" aria-hidden="true"><circle cx="48" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="3 5"/><circle cx="48" cy="32" r="5" fill="#c8553d"/><circle cx="22" cy="20" r="4" fill="#2a9d8f"/><circle cx="76" cy="18" r="4" fill="#2a9d8f"/><circle cx="70" cy="50" r="4" fill="#e0a21b"/></svg><div><h3 class="font-bold text-white text-lg">Perbandingan muncul di sini</h3><p class="text-white/70 text-sm mt-1">Pilih satu lokasi, lalu ceklahan menilai delapan arah di sekitarnya dan menampilkan tiga titik yang skornya lebih tinggi.</p></div><a href="#peta" class="btn-p shrink-0">Pilih lokasi</a></div>
   </div>
 </section>
 
 <section id="untuk" class="max-w-7xl mx-auto px-6 py-20 scroll-mt-4">
   <p class="text-clay-600 font-bold text-sm mb-2">Untuk siapa</p>
   <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-900 max-w-2xl mb-10">Dibuat untuk siapa saja yang mau membeli lahan dengan tenang</h2>
-  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+  <p class="swipe-hint text-clay-600">Geser untuk melihat lainnya →</p>
+  <div class="swipe grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
     <div class="who"><span class="tag bg-brand-50 text-brand-700">Rumah pertama</span><h3>Keluarga muda</h3><p>Tahu dulu apakah perumahan incaran langganan banjir dan seberapa jauh ke sekolah dan rumah sakit.</p><q>Jangan sampai cicilan 15 tahun untuk rumah yang tiap musim hujan kebanjiran.</q></div>
     <div class="who"><span class="tag bg-clay-50 text-clay-700">Beli dari jauh</span><h3>Perantau</h3><p>Periksa tanah di kampung halaman atau kota lain lewat citra satelit sebelum pulang untuk survei.</p><q>Bisa menyaring tawaran dari keluarga atau makelar sebelum berangkat.</q></div>
     <div class="who"><span class="tag bg-brand-50 text-brand-700">Investasi</span><h3>Investor kecil</h3><p>Bandingkan beberapa lokasi dan temukan titik sekitar dengan risiko lebih rendah.</p><q>Satu laporan untuk tiap kandidat, dibandingkan dengan ukuran yang sama.</q></div>
@@ -413,7 +435,7 @@ function choose(lat,lon,center){lon=((lon+180)%360+360)%360-180;const pv=landPro
  if(center)map.fitBounds(L.latLng(lat,lon).toBounds(Math.max(st.r*9,8)*1000));
  const MSG=["Membaca peta bahaya banjir BNPB","Mengukur ketinggian tanah","Menelusuri riwayat gempa sejak 1976","Mencari rumah sakit, sekolah, dan pasar","Membaca peta bahaya longsor dan gempa","Membandingkan dengan titik sekitar"];let done=0,mi=0;clearInterval(window._mt);$("radar").hidden=false;
  const draw=()=>{$("sum").innerHTML='<div class="flex items-center gap-4 pb-2"><div class="scan"><span></span></div><div class="min-w-0"><h3 class="text-base font-extrabold text-brand-900">Menganalisis lahan…</h3><p id="lmsg" class="text-sm text-slate-500 fade">'+MSG[mi%MSG.length]+'…</p></div></div><div class="h-1.5 rounded-full bg-[#ece6db] overflow-hidden my-3"><div class="h-full rounded-full bg-clay-500 transition-all duration-500" style="width:'+Math.max(8,Math.round(done/6*100))+'%"></div></div><div class="space-y-3 pb-5"><div class="skel w-3/4"></div><div class="skel w-full"></div><div class="skel w-5/6"></div><div class="skel w-2/3"></div></div>'};
- draw();window._mt=setInterval(()=>{mi++;const e=$("lmsg");if(e){e.classList.remove("fade");void e.offsetWidth;e.classList.add("fade");e.textContent=MSG[mi%MSG.length]+"…"}},1500);$("det").hidden=true;$("pasar").hidden=true;$("harga").hidden=true;$("cmp").hidden=true;save();
+ draw();window._mt=setInterval(()=>{mi++;const e=$("lmsg");if(e){e.classList.remove("fade");void e.offsetWidth;e.classList.add("fade");e.textContent=MSG[mi%MSG.length]+"…"}},1500);$("det").hidden=true;$("pasar").hidden=true;$("harga").hidden=true;$("cmp").hidden=true;$("cmph").hidden=true;save();
  analyze(lat,lon,st.r,(k,ok)=>{if(id!==aq)return;done++;draw()}).then(a=>{
   if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;cur=a;cur.pv=pv;cur.nc=nearCity(lat,lon);alts=better(cur);ov.clearLayers();drawOv();render();markers();
   $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan."}).catch(()=>{if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;$("sum").innerHTML='<p class="text-sm text-slate-600">Data belum berhasil diambil. Periksa koneksi internet lalu klik titiknya lagi.</p>'})}
@@ -439,7 +461,7 @@ function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return
  $("det").hidden=false;
  $("det").innerHTML='<div class="tabs" role="tablist">'+TABS.map(([k,l])=>'<button role="tab" data-t="'+k+'" aria-selected="'+(st.tab===k)+'">'+l+'</button>').join("")+'</div><dl>'+T[st.tab].map(([d,v])=>'<dt>'+esc(d)+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl><p class="note pb-3">'+NOTE[st.tab]+'</p>';
  $("det").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render();save()});
- $("cmp").hidden=false;
+ $("cmp").hidden=false;$("cmph").hidden=alts.length<2;$("pmv").textContent=t;$("pmv").style.background=col(t);
  $("cmp").innerHTML=(alts.length?alts.map((b,j)=>{const tb=total(b),win=K.filter(k=>b.s[k]-a.s[k]>=8).map(k=>NAME[k].toLowerCase());
   return'<div class="alt" role="button" tabindex="0" data-j="'+j+'"><strong>'+String.fromCharCode(65+j)+'. '+b.dist+' km ke '+b.dir+'</strong><span class="d">'+tb+' (+'+(tb-t)+')</span><p>'+(win.length?"Lebih baik di "+win.join(" dan ")+". ":"")+'Bahaya banjir '+lvl(b.fl).toLowerCase()+', RS terdekat '+(b.dist.rs?dec(b.dist.rs.d)+' km':'jauh')+'.</p><div class="vs"><span>Titik Anda</span><i style="width:'+t+'%;background:'+col(t)+'"></i><span>Titik '+String.fromCharCode(65+j)+'</span><i style="width:'+tb+'%;background:'+col(tb)+'"></i></div></div>'}).join("")+'<p class="note" style="color:rgba(255,255,255,.6)">Klik salah satu kartu untuk pindah ke titik itu. Dinilai dengan data dan cara yang sama.</p>':'<p class="empty" style="color:rgba(255,255,255,.75)">Dalam '+(a.cands[0]?.dist??"")+' km ke delapan arah, tidak ada titik dengan skor lebih tinggi menurut prioritas Anda.</p>');
  $("cmp").querySelectorAll(".alt").forEach(el=>{const go=()=>{const b=alts[+el.dataset.j];choose(b.lat,b.lon,true)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
@@ -456,7 +478,7 @@ const rpBig=v=>v>=1e9?"Rp"+(v/1e9).toFixed(2).replace(".",",")+" miliar":rp(v);
 const rp=v=>"Rp"+(v/1e6).toFixed(1).replace(".",",")+" juta";
 function hargaTxt(a){const h=harga(a);return h?rp(h.v)+" per m² ("+h.a+")":"Belum ada data untuk kota ini"}
 function hargaCard(){const el=$("harga"),a=cur;el.hidden=false;const h=harga(a);
- if(!h){el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Perkiraan harga tanah</h3><p class="empty pb-4">Belum ada laporan pasar terbuka untuk '+esc(a.nc?a.nc.c.n:"daerah ini")+'. Sementara ini tersedia untuk Jakarta, Tangerang, Bekasi, Bogor, Depok, dan Karawang.</p>';return}
+ if(!h){el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-2">Perkiraan harga tanah</h3><div class="es-sm"><span class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10l6 6-10 10-6-6V4z" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg></span><p>Belum ada laporan pasar terbuka untuk '+esc(a.nc?a.nc.c.n:"daerah ini")+'. Sementara ini baru Jabodetabek.</p></div><a class="btn-s inline-block mt-3 mb-4" href="https://bhumi.atrbpn.go.id/" target="_blank" rel="noopener">Cek ZNT resmi di BHUMI</a>';return}
  const S=HSRC[h.s],pc=Math.round((h.v/JABO-1)*100);
  el.innerHTML='<h3 class="text-sm font-bold text-brand-900 mb-1">Perkiraan harga tanah</h3><div class="flex items-baseline gap-2"><span class="text-2xl font-extrabold text-brand-900">'+rp(h.v)+'</span><span class="text-sm text-slate-500">per m²</span></div>'+
  '<p class="text-sm text-slate-600 mt-1">Rata-rata wilayah <b>'+esc(h.a)+'</b>, '+(pc===0?'sama dengan':Math.abs(pc)+'% '+(pc>0?'di atas':'di bawah'))+' rata-rata Jabodetabek ('+rp(JABO)+').</p>'+
@@ -489,6 +511,17 @@ async function geo(v){if(Date.now()-geoT<1100)return;geoT=Date.now();const u=$("
   hits=js.map(x=>({n:String(x.display_name),lat:+x.lat,lon:+x.lon}));hi=-1;
   if(hits.length===1)goCity(hits[0]);else if(hits.length)showSug();else{u.innerHTML='<li>Tidak ditemukan. Coba nama jalan, kelurahan atau kecamatan.</li>'}}
  catch(e){u.innerHTML='<li>Pencarian alamat gagal. Periksa koneksi internet, lalu coba lagi.</li>'}}
+
+// header menempel + cari cepat
+{const T=$("top"),f=()=>T.classList.toggle("stuck",scrollY>60);addEventListener("scroll",f,{passive:true});f();
+ $("hq").addEventListener("submit",e=>{e.preventDefault();const v=$("hqi").value.trim();if(!v)return;$("q").value=v;$("peta").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});$("f").requestSubmit();$("hqi").blur()})}
+// tombol di tampilan kosong
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;
+ if(b.dataset.act==="demo")choose(-6.2383,106.9756,true);
+ if(b.dataset.act==="gps"){if(!navigator.geolocation){b.textContent="Lokasi tidak didukung";return}b.textContent="Mencari lokasi…";
+  navigator.geolocation.getCurrentPosition(p=>choose(p.coords.latitude,p.coords.longitude,true),()=>{b.textContent="Izin lokasi ditolak"},{timeout:10000})}});
+// panel laporan bisa dikecilkan
+{const P=$("panel"),set=m=>{P.classList.toggle("min",m);$("pcol").setAttribute("aria-expanded",String(!m))};$("pcol").onclick=()=>set(true);$("pmini").onclick=()=>set(false)}
 // simpan keadaan saat halaman diperbarui
 function save(){window.claude?.hot?.snapshot?.(()=>({p:st.p,r:st.r,pri:st.pri,tab:st.tab}))}
 function start(d){d=d||{};if(RADS.includes(d.r))st.r=d.r;if(PRI[d.pri])st.pri=d.pri;if(d.tab)st.tab=d.tab;radUI();if(Array.isArray(d.p))choose(d.p[0],d.p[1],true);save()}
