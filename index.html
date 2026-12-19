@@ -79,6 +79,7 @@ dt,dd{padding:10px 0;border-bottom:1px solid rgba(15,76,92,.08);font-size:13px}d
 .faq details p{color:#475569;margin-top:10px;line-height:1.65;max-width:62ch}
 @media(prefers-reduced-motion:reduce){.feat,.who{transition:none}}
 html{scroll-padding-top:72px}
+#pg-cek #peta{padding-top:24px}
 #top{transition:background .25s,box-shadow .25s}#top.stuck{background:rgba(5,28,35,.92);backdrop-filter:blur(10px);box-shadow:0 8px 30px -12px rgba(0,0,0,.5)}#top.stuck .hd{height:64px}
 .hd{transition:height .25s}.hq{opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .2s,transform .2s}#top.stuck .hq{opacity:1;pointer-events:auto;transform:none}
 .btn-p{padding:10px 16px;border-radius:12px;background:#c8553d;color:#fff;font-weight:700;font-size:13px}.btn-p:hover{background:#ad4430}
@@ -99,27 +100,32 @@ html{scroll-padding-top:72px}
 .qlist{margin-top:14px;display:grid;gap:6px}.qa{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#faf6ef;font-size:14px}
 .qa i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:#94a3b8}.qa span{color:#334155}.qa b{color:#082b35;font-size:13px;text-align:right}
 .qa.ok i{background:#2a9d8f}.qa.warn i{background:#e0a21b}.qa.bad i{background:#c0392b}.qa.na i{background:#0f4c5c;font-size:10px}
+.page[hidden]{display:none}
+.nv{color:rgba(255,255,255,.75);padding:6px 0;border-bottom:2px solid transparent}.nv:hover{color:#fff}.nv.on{color:#fff;border-bottom-color:#df785b}
+.tabbar{display:none}@media(max-width:1023px){.tabbar{display:grid!important}}.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:3000;grid-template-columns:repeat(4,1fr);background:rgba(5,28,35,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:rgba(255,255,255,.6);padding:4px 0;border-radius:10px}.tabbar a svg{width:22px;height:22px}.tabbar a.on{color:#eb9f86}
+@media(max-width:1023px){body{padding-bottom:68px}}
 </style>
 </head>
 <body class="antialiased selection:bg-clay-200 selection:text-brand-950">
 <header id="top" class="fixed top-0 inset-x-0 z-[3000]">
   <div class="hd max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
-    <a href="#" class="flex items-center gap-2.5 text-white">
+    <a href="#beranda" class="flex items-center gap-2.5 text-white">
       <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#c8553d"/><path d="M8 21l5-6 4 4 3-3 4 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="10" r="2.6" fill="#fae3da"/></svg>
       <span class="font-extrabold tracking-tight text-xl">cek<span class="text-clay-300">lahan</span></span>
     </a>
     <form id="hq" class="hq flex-1 max-w-sm relative" role="search" autocomplete="off"><input id="hqi" type="search" placeholder="Cari alamat atau kota…" aria-label="Cari lokasi" class="w-full pl-10 pr-3 py-2 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-white/50 focus:outline-none focus:bg-white focus:text-brand-900 focus:placeholder:text-slate-400"><svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg></form>
     <nav class="hidden lg:flex items-center gap-7 text-sm text-white/75 font-semibold shrink-0">
-      <a href="#fitur" class="hover:text-white">Fitur</a>
-      <a href="#peta" class="hover:text-white">Cek lokasi</a>
-      <a href="#untuk" class="hover:text-white">Untuk siapa</a>
-      <a href="#metode" class="hover:text-white">Sumber data</a>
-      <a href="#faq" class="hover:text-white">Tanya jawab</a>
-      <a href="#peta" class="px-4 py-2 rounded-lg bg-clay-500 hover:bg-clay-600 text-white">Coba gratis</a>
+      <a href="#beranda" data-nav="beranda" class="nv">Beranda</a>
+      <a href="#cek" data-nav="cek" class="nv">Cek lokasi</a>
+      <a href="#sumber" data-nav="sumber" class="nv">Sumber data</a>
+      <a href="#faq" data-nav="faq" class="nv">Tanya jawab</a>
+      <a href="#cek" class="px-4 py-2 rounded-lg bg-clay-500 hover:bg-clay-600 text-white">Coba gratis</a>
     </nav>
   </div>
 </header>
 
+<main id="pg-beranda" class="page">
 <section class="relative overflow-hidden text-white">
   <div class="absolute inset-0 hero-sat"></div><div class="absolute inset-0 hero-tint"></div><div class="absolute inset-0 grid-lines"></div>
   <div class="relative max-w-7xl mx-auto px-6 pt-32 pb-20 grid lg:grid-cols-12 gap-12 items-center">
@@ -128,7 +134,7 @@ html{scroll-padding-top:72px}
       <h1 class="text-4xl sm:text-5xl lg:text-[64px] font-extrabold tracking-tight leading-[1.04] mb-6">Tahu risikonya<br>sebelum tanda tangan.</h1>
       <p class="text-lg text-white/80 leading-relaxed max-w-xl mb-9">Tandai lokasi di citra satelit, pilih radius, dan dapatkan laporan bahaya banjir, gempa, longsor, ketinggian tanah, serta jarak ke rumah sakit, sekolah, tol, dan pasar. Lengkap dengan titik terdekat yang lebih aman.</p>
       <div class="flex flex-wrap items-center gap-5">
-        <a href="#peta" class="px-7 py-4 rounded-xl bg-clay-500 hover:bg-clay-600 text-white font-bold text-sm transition shadow-lg shadow-clay-900/30">Cek lokasi sekarang</a>
+        <a href="#cek" class="px-7 py-4 rounded-xl bg-clay-500 hover:bg-clay-600 text-white font-bold text-sm transition shadow-lg shadow-clay-900/30">Cek lokasi sekarang</a>
         <a href="#langkah" class="text-sm font-bold text-white/85 hover:text-white underline underline-offset-4 decoration-clay-400">Lihat cara kerjanya</a>
       </div>
     </div>
@@ -158,7 +164,6 @@ html{scroll-padding-top:72px}
     </div>
   </div>
 </section>
-
 <section id="langkah" class="max-w-7xl mx-auto px-6 py-20 scroll-mt-4">
   <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-900 max-w-2xl mb-12">Tiga langkah sebelum Anda membayar uang muka</h2>
   <div class="relative grid md:grid-cols-3 gap-10">
@@ -171,7 +176,6 @@ html{scroll-padding-top:72px}
       <h3 class="text-xl font-bold text-brand-900 mb-2">Baca laporannya</h3><p class="text-slate-600 leading-relaxed">Skor 0 sampai 100, rincian risikonya, pasar terdekat, hal yang perlu dicek di lapangan, dan titik terdekat yang lebih baik.</p></div>
   </div>
 </section>
-
 <section id="fitur" class="bg-white border-y border-brand-900/10 scroll-mt-4">
   <div class="max-w-7xl mx-auto px-6 py-20">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -217,7 +221,26 @@ html{scroll-padding-top:72px}
     </div>
   </div>
 </section>
-
+<section id="untuk" class="max-w-7xl mx-auto px-6 py-20 scroll-mt-4">
+  <p class="text-clay-600 font-bold text-sm mb-2">Untuk siapa</p>
+  <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-900 max-w-2xl mb-10">Dibuat untuk siapa saja yang mau membeli lahan dengan tenang</h2>
+  <p class="swipe-hint text-clay-600">Geser untuk melihat lainnya →</p>
+  <div class="swipe grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="who"><span class="tag bg-brand-50 text-brand-700">Rumah pertama</span><h3>Keluarga muda</h3><p>Tahu dulu apakah perumahan incaran langganan banjir dan seberapa jauh ke sekolah dan rumah sakit.</p><q>Jangan sampai cicilan 15 tahun untuk rumah yang tiap musim hujan kebanjiran.</q></div>
+    <div class="who"><span class="tag bg-clay-50 text-clay-700">Beli dari jauh</span><h3>Perantau</h3><p>Periksa tanah di kampung halaman atau kota lain lewat citra satelit sebelum pulang untuk survei.</p><q>Bisa menyaring tawaran dari keluarga atau makelar sebelum berangkat.</q></div>
+    <div class="who"><span class="tag bg-brand-50 text-brand-700">Investasi</span><h3>Investor kecil</h3><p>Bandingkan beberapa lokasi dan temukan titik sekitar dengan risiko lebih rendah.</p><q>Satu laporan untuk tiap kandidat, dibandingkan dengan ukuran yang sama.</q></div>
+    <div class="who"><span class="tag bg-clay-50 text-clay-700">Penjual</span><h3>Agen properti</h3><p>Beri calon pembeli laporan singkat yang bersumber dari data BNPB dan USGS.</p><q>Pembeli lebih percaya kalau risikonya dibuka sejak awal.</q></div>
+  </div>
+</section>
+<section class="px-3 sm:px-6 pb-10 bg-white">
+  <div class="max-w-7xl mx-auto rounded-3xl bg-clay-500 text-white px-8 py-12 sm:px-14 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+    <div class="absolute -right-10 -top-16 w-64 h-64 rounded-full border-[28px] border-white/10"></div>
+    <div class="relative"><h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Sebelum bayar uang muka, cek dulu lahannya.</h2><p class="text-white/85">Gratis, tanpa daftar, untuk lokasi mana saja di Indonesia.</p></div>
+    <a href="#cek" class="relative shrink-0 px-7 py-4 rounded-xl bg-white text-clay-700 font-bold text-sm hover:bg-clay-50 transition">Cek lokasi sekarang</a>
+  </div>
+</section>
+</main>
+<main id="pg-cek" class="page bg-brand-900 pt-20" hidden>
 <section id="peta" class="scroll-mt-0 bg-brand-900 pt-14 pb-6">
   <div class="max-w-7xl mx-auto px-6 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
     <div><h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Cek lokasi Anda</h2><p class="text-white/70 mt-1">Klik di peta atau cari alamat untuk melihat laporannya.</p></div>
@@ -251,7 +274,6 @@ html{scroll-padding-top:72px}
     </div>
   </div>
 </section>
-
 <section id="banding" class="bg-brand-900 pb-20 pt-10 scroll-mt-0">
   <div class="max-w-7xl mx-auto px-6">
     <div id="mobpanel" class="lg:hidden mb-10 rounded-2xl overflow-hidden"></div>
@@ -261,19 +283,8 @@ html{scroll-padding-top:72px}
     <div id="cmp0" class="es-dark"><svg viewBox="0 0 96 64" class="w-24 h-16 shrink-0" aria-hidden="true"><circle cx="48" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="3 5"/><circle cx="48" cy="32" r="5" fill="#c8553d"/><circle cx="22" cy="20" r="4" fill="#2a9d8f"/><circle cx="76" cy="18" r="4" fill="#2a9d8f"/><circle cx="70" cy="50" r="4" fill="#e0a21b"/></svg><div><h3 class="font-bold text-white text-lg">Perbandingan muncul di sini</h3><p class="text-white/70 text-sm mt-1">Pilih satu lokasi, lalu ceklahan menilai delapan arah di sekitarnya dan menampilkan tiga titik yang skornya lebih tinggi.</p></div><a href="#peta" class="btn-p shrink-0">Pilih lokasi</a></div>
   </div>
 </section>
-
-<section id="untuk" class="max-w-7xl mx-auto px-6 py-20 scroll-mt-4">
-  <p class="text-clay-600 font-bold text-sm mb-2">Untuk siapa</p>
-  <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-900 max-w-2xl mb-10">Dibuat untuk siapa saja yang mau membeli lahan dengan tenang</h2>
-  <p class="swipe-hint text-clay-600">Geser untuk melihat lainnya →</p>
-  <div class="swipe grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-    <div class="who"><span class="tag bg-brand-50 text-brand-700">Rumah pertama</span><h3>Keluarga muda</h3><p>Tahu dulu apakah perumahan incaran langganan banjir dan seberapa jauh ke sekolah dan rumah sakit.</p><q>Jangan sampai cicilan 15 tahun untuk rumah yang tiap musim hujan kebanjiran.</q></div>
-    <div class="who"><span class="tag bg-clay-50 text-clay-700">Beli dari jauh</span><h3>Perantau</h3><p>Periksa tanah di kampung halaman atau kota lain lewat citra satelit sebelum pulang untuk survei.</p><q>Bisa menyaring tawaran dari keluarga atau makelar sebelum berangkat.</q></div>
-    <div class="who"><span class="tag bg-brand-50 text-brand-700">Investasi</span><h3>Investor kecil</h3><p>Bandingkan beberapa lokasi dan temukan titik sekitar dengan risiko lebih rendah.</p><q>Satu laporan untuk tiap kandidat, dibandingkan dengan ukuran yang sama.</q></div>
-    <div class="who"><span class="tag bg-clay-50 text-clay-700">Penjual</span><h3>Agen properti</h3><p>Beri calon pembeli laporan singkat yang bersumber dari data BNPB dan USGS.</p><q>Pembeli lebih percaya kalau risikonya dibuka sejak awal.</q></div>
-  </div>
-</section>
-
+</main>
+<main id="pg-sumber" class="page pt-20" hidden>
 <section id="metode" class="max-w-7xl mx-auto px-6 py-20 scroll-mt-4">
   <div class="grid lg:grid-cols-12 gap-10">
     <div class="lg:col-span-4">
@@ -296,12 +307,14 @@ html{scroll-padding-top:72px}
     </div>
   </div>
 </section>
+</main>
+<main id="pg-faq" class="page pt-20 bg-white" hidden>
 <section id="faq" class="bg-white border-t border-brand-900/10 scroll-mt-4">
   <div class="max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-12 gap-10">
     <div class="lg:col-span-4">
       <p class="text-clay-600 font-bold text-sm mb-2">Tanya jawab</p>
       <h2 class="text-3xl font-extrabold tracking-tight text-brand-900 mb-3">Yang sering ditanyakan</h2>
-      <p class="text-slate-600">Belum terjawab? Cek bagian sumber data di atas.</p>
+      <p class="text-slate-600">Belum terjawab? Lihat halaman <a href="#sumber" class="text-brand-700 font-semibold underline">Sumber data</a>.</p>
     </div>
     <div class="lg:col-span-8 faq">
       <details open><summary>Apakah ceklahan gratis?</summary><p>Ya. Selama masih prototipe, ceklahan gratis dan tidak perlu daftar.</p></details>
@@ -317,9 +330,16 @@ html{scroll-padding-top:72px}
   <div class="max-w-7xl mx-auto rounded-3xl bg-clay-500 text-white px-8 py-12 sm:px-14 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
     <div class="absolute -right-10 -top-16 w-64 h-64 rounded-full border-[28px] border-white/10"></div>
     <div class="relative"><h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Sebelum bayar uang muka, cek dulu lahannya.</h2><p class="text-white/85">Gratis, tanpa daftar, untuk lokasi mana saja di Indonesia.</p></div>
-    <a href="#peta" class="relative shrink-0 px-7 py-4 rounded-xl bg-white text-clay-700 font-bold text-sm hover:bg-clay-50 transition">Cek lokasi sekarang</a>
+    <a href="#cek" class="relative shrink-0 px-7 py-4 rounded-xl bg-white text-clay-700 font-bold text-sm hover:bg-clay-50 transition">Cek lokasi sekarang</a>
   </div>
 </section>
+</main>
+<nav id="tabbar" class="tabbar lg:hidden" aria-label="Menu">
+  <a href="#beranda" data-nav="beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" stroke-linejoin="round"/></svg>Beranda</a>
+  <a href="#cek" data-nav="cek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cek lokasi</a>
+  <a href="#sumber" data-nav="sumber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>Sumber</a>
+  <a href="#faq" data-nav="faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01" stroke-linecap="round"/></svg>Tanya jawab</a>
+</nav>
 <footer class="bg-brand-950 text-white/60 py-8 text-center text-xs">ceklahan · prototipe untuk calon pembeli tanah dan properti di Indonesia</footer>
 <script>
 {
@@ -527,9 +547,19 @@ async function geo(v){if(Date.now()-geoT<1100)return;geoT=Date.now();const u=$("
   if(hits.length===1)goCity(hits[0]);else if(hits.length)showSug();else{u.innerHTML='<li>Tidak ditemukan. Coba nama jalan, kelurahan atau kecamatan.</li>'}}
  catch(e){u.innerHTML='<li>Pencarian alamat gagal. Periksa koneksi internet, lalu coba lagi.</li>'}}
 
+
+// halaman terpisah
+{const PG={beranda:"beranda",langkah:"beranda",fitur:"beranda",untuk:"beranda",cek:"cek",peta:"cek",banding:"cek",sumber:"sumber",metode:"sumber",faq:"faq"};
+ const T=$("top"),stuck=()=>T.classList.toggle("stuck",cur_pg!=="beranda"||scrollY>60);let cur_pg="beranda";
+ const show=()=>{const id=location.hash.slice(1)||"beranda",pg=PG[id]||"beranda",changed=pg!==cur_pg;cur_pg=pg;
+  document.querySelectorAll(".page").forEach(m=>m.hidden=m.id!=="pg-"+pg);
+  document.querySelectorAll("[data-nav]").forEach(a=>{a.classList.toggle("on",a.dataset.nav===pg);a.toggleAttribute("aria-current",a.dataset.nav===pg)});
+  if(pg==="cek")setTimeout(()=>map.invalidateSize(),0);
+  const el=document.getElementById(id);if(el&&!el.classList.contains("page")&&id!==pg)el.scrollIntoView();else if(changed||!el)scrollTo(0,0);stuck()};
+ addEventListener("hashchange",show);addEventListener("scroll",stuck,{passive:true});show();window._gopg=h=>{if(location.hash!=="#"+h)location.hash=h;else show()}}
 // header menempel + cari cepat
-{const T=$("top"),f=()=>T.classList.toggle("stuck",scrollY>60);addEventListener("scroll",f,{passive:true});f();
- $("hq").addEventListener("submit",e=>{e.preventDefault();const v=$("hqi").value.trim();if(!v)return;$("q").value=v;$("peta").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});$("f").requestSubmit();$("hqi").blur()})}
+{
+ $("hq").addEventListener("submit",e=>{e.preventDefault();const v=$("hqi").value.trim();if(!v)return;$("q").value=v;window._gopg("cek");$("f").requestSubmit();$("hqi").blur()})}
 // tombol di tampilan kosong
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;
  if(b.dataset.act==="demo")choose(-6.2383,106.9756,true);
