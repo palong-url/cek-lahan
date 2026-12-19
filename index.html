@@ -105,6 +105,29 @@ html{scroll-padding-top:72px}
 .tabbar{display:none}@media(max-width:1023px){.tabbar{display:grid!important}}.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:3000;grid-template-columns:repeat(4,1fr);background:rgba(5,28,35,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:rgba(255,255,255,.6);padding:4px 0;border-radius:10px}.tabbar a svg{width:22px;height:22px}.tabbar a.on{color:#eb9f86}
 @media(max-width:1023px){body{padding-bottom:68px}}
+/* animasi: masuk ease-out 150-250ms, keluar lebih cepat */
+@keyframes pgIn{from{opacity:0;transform:translateY(14px)}}@keyframes pgOut{to{opacity:0;transform:translateY(-8px)}}
+.page.enter{animation:pgIn .24s cubic-bezier(.2,.8,.2,1)}.page.leave{animation:pgOut .15s ease-in forwards}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}.rise{animation:rise .22s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*40ms)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .25s cubic-bezier(.2,.8,.2,1),transform .25s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*45ms)}.rv.in{opacity:1;transform:none}
+#scn{font-style:normal;font-variant-numeric:tabular-nums}.bar i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.radar.out{animation:fadeOut .15s ease-in forwards}@keyframes fadeOut{to{opacity:0}}
+.morph{position:relative;min-width:72px;transition:min-width .25s cubic-bezier(.34,1.56,.64,1),border-radius .25s,background-color .2s}
+.morph .m-s,.morph .m-k{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.morph .m-t{transition:opacity .15s}.morph.busy .m-t,.morph.done .m-t{opacity:0}
+.morph .m-s::before{content:"";width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+.morph.busy{min-width:44px;border-radius:999px}.morph.busy .m-s{opacity:1;transform:none}
+.morph.done{background:#2a9d8f}.morph.done .m-k{opacity:1;transform:none;font-size:16px}
+.ghost{position:fixed;z-index:2500;background:#fff;border:2px solid #c8553d;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);pointer-events:none}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}.tabbar a.on svg{animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+@media(min-width:1024px){#panel{transition:width .38s cubic-bezier(.34,1.56,.64,1)}#panel.min .pmini span{animation:pop .35s cubic-bezier(.34,1.56,.64,1)}}
+.faq summary::after{transition:transform .3s cubic-bezier(.34,1.56,.64,1),background-color .2s}.faq details[open] summary::after{transform:rotate(180deg)}
+.faq details[open] p{animation:rise .22s cubic-bezier(.2,.8,.2,1)}
+.who:active,.feat:active,.alt:active{transform:scale(.98);transition:transform .1s}
+@media(prefers-reduced-motion:reduce){
+ .page.enter,.page.leave{animation:fadeIn .15s linear}.page.leave{animation:fadeOut .1s linear forwards}@keyframes fadeIn{from{opacity:0}}
+ .rise{animation:fadeIn .15s linear both;animation-delay:0s}.rv{transform:none;transition:opacity .15s linear}
+ .bar i,.morph,.morph *,#panel,.faq summary::after{transition:none!important}.tabbar a.on svg,.pmini span,.faq details[open] p{animation:none}.who:active,.feat:active,.alt:active{transform:none}}
 </style>
 </head>
 <body class="antialiased selection:bg-clay-200 selection:text-brand-950">
@@ -257,7 +280,7 @@ html{scroll-padding-top:72px}
       <div class="float absolute top-4 left-4 z-[1000] p-3 w-[min(560px,calc(100%-2rem))] lg:w-[min(560px,calc(100%-440px))]">
         <form id="f" autocomplete="off" role="search" class="relative flex gap-2">
           <input id="q" type="search" placeholder="Cari alamat, kelurahan, atau -6.2, 106.8" aria-label="Cari lokasi" aria-autocomplete="list" aria-controls="sug" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-[#faf6ef] border border-brand-900/15 text-sm text-slate-800 focus:outline-none focus:border-brand-600">
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-clay-500 hover:bg-clay-600 text-white text-sm font-bold transition">Cari</button>
+          <button type="submit" id="go" class="morph px-4 py-2.5 rounded-xl bg-clay-500 hover:bg-clay-600 text-white text-sm font-bold"><span class="m-t">Cari</span><span class="m-s" aria-hidden="true"></span><span class="m-k" aria-hidden="true">✓</span></button>
           <ul id="sug" role="listbox"></ul>
         </form>
         <div class="flex items-center gap-1.5 mt-2.5 text-xs font-bold text-slate-600" role="radiogroup" aria-label="Radius"><span class="mr-1">Radius</span><span id="rads" class="flex flex-wrap gap-1.5"></span></div>
@@ -460,15 +483,15 @@ function choose(lat,lon,center){lon=((lon+180)%360+360)%360-180;const pv=landPro
  const draw=()=>{$("sum").innerHTML='<div class="flex items-center gap-4 pb-2"><div class="scan"><span></span></div><div class="min-w-0"><h3 class="text-base font-extrabold text-brand-900">Menganalisis lahan…</h3><p id="lmsg" class="text-sm text-slate-500 fade">'+MSG[mi%MSG.length]+'…</p></div></div><div class="h-1.5 rounded-full bg-[#ece6db] overflow-hidden my-3"><div class="h-full rounded-full bg-clay-500 transition-all duration-500" style="width:'+Math.max(8,Math.round(done/6*100))+'%"></div></div><div class="space-y-3 pb-5"><div class="skel w-3/4"></div><div class="skel w-full"></div><div class="skel w-5/6"></div><div class="skel w-2/3"></div></div>'};
  draw();window._mt=setInterval(()=>{mi++;const e=$("lmsg");if(e){e.classList.remove("fade");void e.offsetWidth;e.classList.add("fade");e.textContent=MSG[mi%MSG.length]+"…"}},1500);$("det").hidden=true;$("pasar").hidden=true;$("harga").hidden=true;$("cmp").hidden=true;$("cmph").hidden=true;save();
  analyze(lat,lon,st.r,(k,ok)=>{if(id!==aq)return;done++;draw()}).then(a=>{
-  if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;cur=a;cur.pv=pv;cur.nc=nearCity(lat,lon);alts=better(cur);ov.clearLayers();drawOv();render();markers();
-  $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan."}).catch(()=>{if(id!==aq)return;clearInterval(window._mt);$("radar").hidden=true;$("sum").innerHTML='<p class="text-sm text-slate-600">Data belum berhasil diambil. Periksa koneksi internet lalu klik titiknya lagi.</p>'})}
+  if(id!==aq)return;clearInterval(window._mt);radarOff();cur=a;cur.pv=pv;cur.nc=nearCity(lat,lon);alts=better(cur);ov.clearLayers();drawOv();render();markers();
+  $("hint").textContent="Titik dipilih. Klik tempat lain untuk pindah, atau klik kartu perbandingan."}).catch(()=>{if(id!==aq)return;clearInterval(window._mt);radarOff();$("sum").innerHTML='<p class="text-sm text-slate-600">Data belum berhasil diambil. Periksa koneksi internet lalu klik titiknya lagi.</p>'})}
 const km1=v=>v==null?"tidak ditemukan":dec(v.d)+" km"+(v.p.n?" ("+v.p.n+")":"");
 // jawaban cepat untuk orang awam
 function quick(a){const L=v=>v==null?null:v<.333?0:v<.666?1:2,ic=["ok","warn","bad"],
  row=(q,lv,txt)=>'<li class="qa '+(lv==null?"na":ic[lv])+'"><i aria-hidden="true">'+(lv==null?"?":lv===0?"✓":lv===1?"!":"✕")+'</i><span>'+q+'</span><b>'+esc(txt)+'</b></li>',
  fl=L(a.fl),gl=[L(a.eq),L(a.ls)].filter(x=>x!=null),g=gl.length?Math.max(...gl):null,
  dk=(v,n1,n2)=>v?(v.d<=n1?0:v.d<=n2?1:2):null,rs=a.dist.rs,ps=a.dist.pasar,h=harga(a),W=["Rendah","Sedang","Tinggi"];
- return'<ul class="qlist">'+
+ return'<ul class="qlist stg">'+
   row("Rawan banjir?",fl,fl==null?"Belum ada data":W[fl])+
   row("Rawan gempa atau longsor?",g,g==null?"Belum ada data":W[g])+
   row("Dekat rumah sakit?",dk(rs,5,10),rs?(rs.d<=5?"Ya, ":rs.d<=10?"Agak jauh, ":"Jauh, ")+dec(rs.d)+" km":"Tidak ditemukan")+
@@ -479,12 +502,13 @@ function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return
  const word=t>=75?"Layak dipertimbangkan":t>=55?"Cukup, dengan catatan":t>=35?"Perlu hati-hati":"Berisiko tinggi";
  const where=a.nc.d<3?"di "+a.nc.c.n:dec(a.nc.d)+" km dari pusat "+a.nc.c.n;
  const fail=Object.entries(a.src).filter(([k,v])=>!v).map(([k])=>({osm:"OpenStreetMap",el:"ketinggian",qk:"USGS",fl:"InaRISK banjir",ls:"InaRISK longsor",eq:"InaRISK gempa"}[k]));
- $("sum").innerHTML='<div class="top"><div class="score" style="--v:'+t+';--c:'+col(t)+'"><b><span>'+t+'<small>dari 100</small></span></b></div><div><h2>'+esc(a.nc.d<3?a.nc.c.n:"Dekat "+a.nc.c.n)+'</h2><p>'+esc(a.pv)+' · area sekitar '+a.r+' km</p><p style="color:'+col(t)+';font-weight:800;margin-top:4px">'+word+'</p><p class="co">'+esc(where)+' · '+dec(a.lat,4)+'; '+dec(a.lon,4)+'</p></div></div>'+
+ $("sum").innerHTML='<div class="top"><div class="score" id="scr" style="--v:'+(window._lt??0)+';--c:'+col(t)+'"><b><span><em id="scn">'+(window._lt??0)+'</em><small>dari 100</small></span></b></div><div><h2>'+esc(a.nc.d<3?a.nc.c.n:"Dekat "+a.nc.c.n)+'</h2><p>'+esc(a.pv)+' · area sekitar '+a.r+' km</p><p style="color:'+col(t)+';font-weight:800;margin-top:4px">'+word+'</p><p class="co">'+esc(where)+' · '+dec(a.lat,4)+'; '+dec(a.lon,4)+'</p></div></div>'+
  quick(a)+'<p class="verdict"><b>Yang bagus:</b> '+NAME[hi].toLowerCase()+'. <b>Yang perlu dicek:</b> '+NAME[lo].toLowerCase()+'. '+TIP[lo]+'</p>'+
  '<p class="text-xs font-bold text-slate-500 mt-4 mb-1">Nilai per aspek (makin tinggi makin baik)</p>'+
- '<div class="subs">'+K.map(k=>'<div class="bar"><span>'+NAME[k]+'</span><div><i style="width:'+a.s[k]+'%;background:'+col(a.s[k])+'"></i></div><b>'+a.s[k]+'</b></div>').join("")+'</div>'+
+ '<div class="subs stg">'+K.map(k=>'<div class="bar"><span>'+NAME[k]+'</span><div><i data-w="'+a.s[k]+'" style="width:0;background:'+col(a.s[k])+'"></i></div><b class="rn" data-v="'+a.s[k]+'">0</b></div>').join("")+'</div>'+
  '<div class="pri" style="margin-top:14px"><label for="pr">Paling penting buat saya</label><select id="pr">'+[["seimbang","Seimbang"],["banjir","Aman dari banjir"],["akses","Dekat RS, sekolah, tol"],["keluarga","Lingkungan keluarga"]].map(([v,l])=>'<option value="'+v+'"'+(v===st.pri?" selected":"")+'>'+l+'</option>').join("")+'</select></div>'+
  '<p class="note">Data asli dari InaRISK BNPB, USGS, OpenStreetMap dan Copernicus DEM. Skor adalah penilaian ceklahan dari data itu, bukan penilaian resmi.'+(fail.length?' <b style="color:#c0392b">Gagal dimuat: '+esc(fail.join(", "))+'.</b>':'')+'</p>';
+ afterRender(t);
  $("pr").onchange=e=>{st.pri=e.target.value;alts=better(cur);drawOv();render();save()};
  const pct=v=>Math.round(v*100)+"%";
  const T={b:[["Bahaya banjir di titik (InaRISK)",lvl(a.fl)],["Bagian radius dengan bahaya banjir tinggi",a.fl!=null?pct(a.flHigh):"Tidak ada data"],["Ketinggian tanah",a.elev!=null?Math.round(a.elev)+" m di atas laut":"Tidak ada data"],["Sungai atau kanal terdekat",a.riv<50?dec(a.riv)+" km":"tidak ditemukan"]],
@@ -497,9 +521,9 @@ function render(){const a=cur;if(!a){$("det").hidden=$("cmp").hidden=true;return
  $("det").innerHTML='<div class="tabs" role="tablist">'+TABS.map(([k,l])=>'<button role="tab" data-t="'+k+'" aria-selected="'+(st.tab===k)+'">'+l+'</button>').join("")+'</div><dl>'+T[st.tab].map(([d,v])=>'<dt>'+esc(d)+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl><p class="note pb-3">'+NOTE[st.tab]+'</p>';
  $("det").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render();save()});
  $("cmp").hidden=false;$("cmph").hidden=alts.length<2;$("pmv").textContent=t;$("pmv").style.background=col(t);
- $("cmp").innerHTML=(alts.length?alts.map((b,j)=>{const tb=total(b),win=K.filter(k=>b.s[k]-a.s[k]>=8).map(k=>NAME[k].toLowerCase());
+ $("cmp").classList.add("stg");$("cmp").innerHTML=(alts.length?alts.map((b,j)=>{const tb=total(b),win=K.filter(k=>b.s[k]-a.s[k]>=8).map(k=>NAME[k].toLowerCase());
   return'<div class="alt" role="button" tabindex="0" data-j="'+j+'"><strong>'+String.fromCharCode(65+j)+'. '+b.dist+' km ke '+b.dir+'</strong><span class="d">'+tb+' (+'+(tb-t)+')</span><p>'+(win.length?"Lebih baik di "+win.join(" dan ")+". ":"")+'Bahaya banjir '+lvl(b.fl).toLowerCase()+', RS terdekat '+(b.dist.rs?dec(b.dist.rs.d)+' km':'jauh')+'.</p><div class="vs"><span>Titik Anda</span><i style="width:'+t+'%;background:'+col(t)+'"></i><span>Titik '+String.fromCharCode(65+j)+'</span><i style="width:'+tb+'%;background:'+col(tb)+'"></i></div></div>'}).join("")+'<p class="note" style="color:rgba(255,255,255,.6)">Klik salah satu kartu untuk pindah ke titik itu. Dinilai dengan data dan cara yang sama.</p>':'<p class="empty" style="color:rgba(255,255,255,.75)">Dalam '+(a.cands[0]?.dist??"")+' km ke delapan arah, tidak ada titik dengan skor lebih tinggi menurut prioritas Anda.</p>');
- $("cmp").querySelectorAll(".alt").forEach(el=>{const go=()=>{const b=alts[+el.dataset.j];choose(b.lat,b.lon,true)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+ $("cmp").querySelectorAll(".alt").forEach(el=>{const go=()=>{const b=alts[+el.dataset.j];grow(el);choose(b.lat,b.lon,true)};el.onclick=go;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
  hargaCard();pasarCard();
 }
 function markers(){mk.clearLayers();const a=cur;if(!a?.osm)return;const C={pasar:"#c8553d",super:"#2b7489",rs:"#c0392b"},N={pasar:"Pasar",super:"Supermarket",rs:"Rumah sakit"};
@@ -541,21 +565,38 @@ $("f").addEventListener("submit",e=>{e.preventDefault();const v=$("q").value.tri
  if(!hits.length)suggest();const c=hits[hi>=0?hi:0];
  if(v)geo(v);else if(c)goCity(c)});
 let geoT=0;
-async function geo(v){if(Date.now()-geoT<1100)return;geoT=Date.now();const u=$("sug");u.innerHTML='<li>Mencari “'+esc(v)+'”…</li>';u.style.display="block";
+async function geo(v){if(Date.now()-geoT<1100)return;geoT=Date.now();const u=$("sug");morph("busy");u.innerHTML='<li>Mencari “'+esc(v)+'”…</li>';u.style.display="block";
  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=6&accept-language=id&q="+encodeURIComponent(v));const js=await r.json();
   hits=js.map(x=>({n:String(x.display_name),lat:+x.lat,lon:+x.lon}));hi=-1;
-  if(hits.length===1)goCity(hits[0]);else if(hits.length)showSug();else{u.innerHTML='<li>Tidak ditemukan. Coba nama jalan, kelurahan atau kecamatan.</li>'}}
- catch(e){u.innerHTML='<li>Pencarian alamat gagal. Periksa koneksi internet, lalu coba lagi.</li>'}}
+  morph(hits.length?"done":"");if(hits.length===1)goCity(hits[0]);else if(hits.length)showSug();else{u.innerHTML='<li>Tidak ditemukan. Coba nama jalan, kelurahan atau kecamatan.</li>'}}
+ catch(e){morph("");u.innerHTML='<li>Pencarian alamat gagal. Periksa koneksi internet, lalu coba lagi.</li>'}}
 
 
+// ---- animasi
+const RM=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function roll(el,from,to,ms,cb){if(RM()||from===to){el.textContent=to;cb&&cb(to);return}const t0=performance.now(),e=x=>1-Math.pow(1-x,3);
+ const f=n=>{const k=Math.min(1,(n-t0)/ms),v=Math.round(from+(to-from)*e(k));el.textContent=v;cb&&cb(v);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function stagger(root){root.querySelectorAll(".stg").forEach(g=>[...g.children].forEach((c,i)=>{c.style.setProperty("--i",i);c.classList.remove("rise");void c.offsetWidth;c.classList.add("rise")}))}
+function afterRender(t){const sc=$("scr"),from=window._lt??0;window._lt=t;roll($("scn"),from,t,700,v=>sc.style.setProperty("--v",v));
+ requestAnimationFrame(()=>{document.querySelectorAll("#sum .bar i[data-w]").forEach(i=>i.style.width=i.dataset.w+"%");document.querySelectorAll("#sum .rn").forEach(b=>roll(b,0,+b.dataset.v,500))});
+ stagger(document)}
+function radarOff(){const r=$("radar");if(RM()){r.hidden=true;return}r.classList.add("out");setTimeout(()=>{r.hidden=true;r.classList.remove("out")},150)}
+function morph(state){const b=$("go");if(!b)return;b.classList.remove("busy","done");if(state)b.classList.add(state);if(state==="done")setTimeout(()=>b.classList.remove("done"),900)}
+function grow(el){if(RM())return;const a=el.getBoundingClientRect();const g=document.createElement("div");g.className="ghost";document.body.appendChild(g);
+ $("peta").scrollIntoView({behavior:"instant",block:"start"});const P=$("panel"),b=(P.offsetParent?P:$("map")).getBoundingClientRect();
+ g.animate([{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px",opacity:1,borderRadius:"16px"},{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px",opacity:.9,borderRadius:"18px"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"}).onfinish=()=>g.animate([{opacity:.9},{opacity:0}],{duration:140,easing:"ease-in",fill:"forwards"}).onfinish=()=>g.remove()}
+// muncul saat digulir
+{const io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add("in");io.unobserve(t);setTimeout(()=>t.classList.remove("rv","in"),700)}}),{threshold:.15}):null;
+ document.querySelectorAll(".feat,.who,#langkah .relative>.relative,.faq details").forEach((el,i,all)=>{el.classList.add("rv");el.style.setProperty("--i",[...el.parentElement.children].indexOf(el));io?io.observe(el):el.classList.add("in")})}
 // halaman terpisah
 {const PG={beranda:"beranda",langkah:"beranda",fitur:"beranda",untuk:"beranda",cek:"cek",peta:"cek",banding:"cek",sumber:"sumber",metode:"sumber",faq:"faq"};
  const T=$("top"),stuck=()=>T.classList.toggle("stuck",cur_pg!=="beranda"||scrollY>60);let cur_pg="beranda";
  const show=()=>{const id=location.hash.slice(1)||"beranda",pg=PG[id]||"beranda",changed=pg!==cur_pg;cur_pg=pg;
-  document.querySelectorAll(".page").forEach(m=>m.hidden=m.id!=="pg-"+pg);
+  const swap=()=>{document.querySelectorAll(".page").forEach(m=>{m.classList.remove("leave");m.hidden=m.id!=="pg-"+pg});const n=$("pg-"+pg);if(changed){n.classList.remove("enter");void n.offsetWidth;n.classList.add("enter")}};
   document.querySelectorAll("[data-nav]").forEach(a=>{a.classList.toggle("on",a.dataset.nav===pg);a.toggleAttribute("aria-current",a.dataset.nav===pg)});
-  if(pg==="cek")setTimeout(()=>map.invalidateSize(),0);
-  const el=document.getElementById(id);if(el&&!el.classList.contains("page")&&id!==pg)el.scrollIntoView();else if(changed||!el)scrollTo(0,0);stuck()};
+  const fin=()=>{swap();if(pg==="cek")setTimeout(()=>map.invalidateSize(),0);
+   const el=document.getElementById(id);if(el&&!el.classList.contains("page")&&id!==pg)el.scrollIntoView({behavior:"instant"});else if(changed||!el)scrollTo({top:0,behavior:"instant"});stuck()};
+  const old=document.querySelector(".page:not([hidden])");if(changed&&old&&old.id!=="pg-"+pg&&!RM()){old.classList.add("leave");setTimeout(fin,150)}else fin()};
  addEventListener("hashchange",show);addEventListener("scroll",stuck,{passive:true});show();window._gopg=h=>{if(location.hash!=="#"+h)location.hash=h;else show()}}
 // header menempel + cari cepat
 {
