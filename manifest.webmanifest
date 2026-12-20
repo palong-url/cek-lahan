@@ -1,0 +1,22 @@
+{
+  "name": "ceklahan — Cek Risiko Tanah Sebelum Membeli",
+  "short_name": "ceklahan",
+  "description": "Cek bahaya banjir, gempa, longsor, akses, dan perkiraan harga tanah di lokasi mana saja di Indonesia.",
+  "id": "./",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#051c23",
+  "theme_color": "#051c23",
+  "lang": "id",
+  "categories": ["utilities", "lifestyle", "navigation"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Cek lokasi", "url": "./#cek", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
